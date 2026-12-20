@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Check, Edit3, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Edit3, Plus, Save, Trash2, X } from "lucide-react";
 import ImageUploader from "./ImageUploader";
 
 const EMPTY_MEMBER = {
@@ -31,13 +31,76 @@ const EMPTY_MEMBER = {
   sort_order: 50,
 };
 
+const EMPTY_PUB = {
+  slug: "",
+  title: "",
+  pub_type: "JOURNAL",
+  status: "Published online",
+  year: new Date().getFullYear(),
+  venue: "",
+  authors: "",
+  department_slugs: "",
+  citations: 0,
+  doi_url: "",
+  abstract: "",
+};
+
+const EMPTY_NEWS = () => ({
+  slug: "",
+  kind: "news",
+  category: "Announcement",
+  title: "",
+  summary: "",
+  content: "",
+  published_date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+  event_location: "",
+  image_url: "/assets/img/projects/placeholder.svg",
+  is_featured: false,
+});
+
+const EMPTY_ALBUM = {
+  slug: "",
+  title: "",
+  category: "Lab Life",
+  album_date: "2026",
+  description: "",
+  cover_url: "/assets/img/hero.svg",
+  photos: [],
+};
+
+const EMPTY_POSITION = {
+  slug: "",
+  title: "",
+  type: "General membership",
+  membership_tier: "General Member",
+  location: "Dhaka / Hybrid",
+  department_slug: "",
+  status: "Open",
+  summary: "",
+  responsibilities: "",
+  eligibility: "",
+  how_to_apply: "",
+};
+
+const EMPTY_DEPT = {
+  slug: "",
+  name: "",
+  short_desc: "",
+  description: "",
+  icon: "brainCircuit",
+  lead_name: "",
+  lead_title: "",
+  tags: "",
+  sort_order: 10,
+};
+
 export default function CmsManager({
   userRole,
   cmsData,
   onRefresh,
   onNotify,
 }) {
-  const [tab, setTab] = useState("members");
+  const [tab, setTab] = useState(["admin", "hr"].includes(userRole) ? "members" : "publications");
   const {
     departments = [],
     members = [],
@@ -49,68 +112,59 @@ export default function CmsManager({
   } = cmsData;
 
   const [memberForm, setMemberForm] = useState(EMPTY_MEMBER);
-  const [albumForm, setAlbumForm] = useState({
-    slug: "",
-    title: "",
-    category: "Lab Life",
-    album_date: "2026",
-    description: "",
-    cover_url: "/assets/img/hero.svg",
-    photos: [],
-  });
+  const [pubForm, setPubForm] = useState(EMPTY_PUB);
+  const [newsForm, setNewsForm] = useState(EMPTY_NEWS);
+  const [albumForm, setAlbumForm] = useState(EMPTY_ALBUM);
+  const [posForm, setPosForm] = useState(EMPTY_POSITION);
+  const [deptForm, setDeptForm] = useState(EMPTY_DEPT);
+
   const [newAlbumPhotoUrl, setNewAlbumPhotoUrl] = useState("");
   const [newAlbumPhotoCaption, setNewAlbumPhotoCaption] = useState("");
 
-  const [pubForm, setPubForm] = useState({
-    title: "",
-    pub_type: "JOURNAL",
-    status: "Published online",
-    year: new Date().getFullYear(),
-    venue: "",
-    authors: "",
-    department_slugs: "",
-    citations: 0,
-    doi_url: "",
-    abstract: "",
-  });
-
-  const [newsForm, setNewsForm] = useState({
-    kind: "news",
-    category: "Announcement",
-    title: "",
-    summary: "",
-    content: "",
-    published_date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
-    event_location: "",
-    image_url: "/assets/img/projects/placeholder.svg",
-  });
-
-  const [posForm, setPosForm] = useState({
-    title: "",
-    type: "General membership",
-    membership_tier: "General Member",
-    location: "Dhaka / Hybrid",
-    department_slug: departments[0]?.slug || "",
-    status: "Open",
-    summary: "",
-  });
-
-  const [deptForm, setDeptForm] = useState({
-    slug: "",
-    name: "",
-    short_desc: "",
-    lead_name: "",
-    tags: "",
-  });
-
   const [siteForm, setSiteForm] = useState({
-    tagline: site.tagline || "",
-    motto: site.motto || "",
-    email: site.email || "",
-    phone: site.phone || "",
+    name: "",
+    fullName: "",
+    short: "",
+    tagline: "",
+    motto: "",
+    email: "",
+    phone: "",
+    addressText: "",
+    messengerUrl: "",
+    whatsappUrl: "",
+    mapEmbed: "",
+    tickerText: "",
+    universitiesText: "",
+    heroSlides: [],
+    visionText: "",
+    policies: [],
+    faqs: [],
   });
 
-  const saveResource = async (resource, body, resetFn) => {
+  useEffect(() => {
+    if (!site || !site.name) return;
+    setSiteForm({
+      name: site.name || "Cognexa",
+      fullName: site.fullName || "",
+      short: site.short || "",
+      tagline: site.tagline || "",
+      motto: site.motto || "",
+      email: site.email || "",
+      phone: site.phone || "",
+      addressText: Array.isArray(site.address) ? site.address.join("\n") : site.address || "",
+      messengerUrl: site.messengerUrl || "",
+      whatsappUrl: site.whatsappUrl || "",
+      mapEmbed: site.mapEmbed || "",
+      tickerText: Array.isArray(site.tickerItems) ? site.tickerItems.join(", ") : "",
+      universitiesText: Array.isArray(site.advisorUniversities) ? site.advisorUniversities.join("\n") : "",
+      heroSlides: Array.isArray(site.heroSlides) ? site.heroSlides : [],
+      visionText: site.visionMission?.vision || "",
+      policies: Array.isArray(site.policiesSections) ? site.policiesSections : [],
+      faqs: Array.isArray(site.recruitmentFaqs) ? site.recruitmentFaqs : [],
+    });
+  }, [site]);
+
+  const saveResource = async (resource, body, resetFn, label) => {
     try {
       const res = await fetch(`/api/content?resource=${resource}`, {
         method: "POST",
@@ -120,7 +174,7 @@ export default function CmsManager({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Save failed.");
-      onNotify(true, `Saved ${resource} entry.`);
+      onNotify(true, `${label || resource} saved & published live!`);
       resetFn?.();
       await onRefresh();
     } catch (err) {
@@ -137,7 +191,7 @@ export default function CmsManager({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Delete failed.");
-      onNotify(true, "Entry deleted.");
+      onNotify(true, "Entry deleted & live site updated!");
       await onRefresh();
     } catch (err) {
       onNotify(false, err.message);
@@ -154,7 +208,7 @@ export default function CmsManager({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Failed.");
-      onNotify(true, `Publication marked as ${approval_status}.`);
+      onNotify(true, `Publication marked as ${approval_status} & synced live!`);
       await onRefresh();
     } catch (err) {
       onNotify(false, err.message);
@@ -231,8 +285,38 @@ export default function CmsManager({
           linkedin: memberForm.linkedin,
         },
       },
-      () => setMemberForm(EMPTY_MEMBER)
+      () => setMemberForm(EMPTY_MEMBER),
+      memberForm.name || "Member profile"
     );
+  };
+
+  const saveFullSiteSettings = async (e) => {
+    e.preventDefault();
+    const digits = siteForm.phone.replace(/[^0-9+]/g, "");
+    const payload = {
+      name: siteForm.name,
+      fullName: siteForm.fullName,
+      short: siteForm.short,
+      tagline: siteForm.tagline,
+      motto: siteForm.motto,
+      email: siteForm.email,
+      phone: siteForm.phone,
+      phoneHref: digits,
+      address: siteForm.addressText.split("\n").map((s) => s.trim()).filter(Boolean),
+      messengerUrl: siteForm.messengerUrl,
+      whatsappUrl: siteForm.whatsappUrl,
+      mapEmbed: siteForm.mapEmbed,
+      tickerItems: siteForm.tickerText.split(",").map((s) => s.trim()).filter(Boolean),
+      advisorUniversities: siteForm.universitiesText.split("\n").map((s) => s.trim()).filter(Boolean),
+      heroSlides: siteForm.heroSlides,
+      visionMission: {
+        ...(site.visionMission || {}),
+        vision: siteForm.visionText,
+      },
+      policiesSections: siteForm.policies,
+      recruitmentFaqs: siteForm.faqs,
+    };
+    await saveResource("site", payload, null, "Site Settings");
   };
 
   return (
@@ -269,7 +353,7 @@ export default function CmsManager({
         )}
       </div>
 
-      {/* TEAM & ADVISORS TAB (WITH IMAGE UPLOAD) */}
+      {/* TEAM & ADVISORS TAB */}
       {tab === "members" && ["admin", "hr"].includes(userRole) && (
         <>
           <form onSubmit={submitMember} className="card card--accent-top" style={{ display: "grid", gap: "1rem" }}>
@@ -376,7 +460,7 @@ export default function CmsManager({
             </div>
 
             <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}>
-              <Plus size={14} /> {memberForm.slug ? "Update Member Profile" : "Add Member Profile"}
+              <Save size={14} /> {memberForm.slug ? "Save Changes Live" : "Add Member Live"}
             </button>
           </form>
 
@@ -409,18 +493,12 @@ export default function CmsManager({
                         </div>
                       </div>
                     </td>
-                    <td>
-                      <span className="badge badge--muted">{m.is_advisor ? "Advisory Panel" : m.membership_tier}</span>
-                    </td>
+                    <td><span className="badge badge--muted">{m.is_advisor ? "Advisory Panel" : m.membership_tier}</span></td>
                     <td style={{ fontSize: "0.82rem" }}>{m.affiliation}</td>
                     <td>
                       <div style={{ display: "flex", gap: "0.4rem" }}>
-                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => editMember(m)} title="Edit / Upload Photo">
-                          <Edit3 size={14} /> Edit
-                        </button>
-                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("members", m.id)} title="Delete">
-                          <Trash2 size={14} />
-                        </button>
+                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => editMember(m)}><Edit3 size={14} /> Edit</button>
+                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("members", m.id)}><Trash2 size={14} /></button>
                       </div>
                     </td>
                   </tr>
@@ -431,20 +509,25 @@ export default function CmsManager({
         </>
       )}
 
-      {/* PUBLICATIONS TAB */}
+      {/* PUBLICATIONS TAB (ADD + EDIT + APPROVE + DELETE) */}
       {tab === "publications" && (
         <>
           <form
             className="card card--accent-top"
             onSubmit={(e) => {
               e.preventDefault();
-              saveResource("publications", pubForm, () =>
-                setPubForm({ ...pubForm, title: "", venue: "", authors: "", doi_url: "", abstract: "", citations: 0 })
-              );
+              saveResource("publications", pubForm, () => setPubForm(EMPTY_PUB), "Publication");
             }}
             style={{ display: "grid", gap: "0.9rem" }}
           >
-            <h3 style={{ margin: 0 }}>Publish / Add Research Output</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+              <h3 style={{ margin: 0 }}>{pubForm.slug ? `Editing Output: ${pubForm.title}` : "Publish / Add Research Output"}</h3>
+              {pubForm.slug && (
+                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setPubForm(EMPTY_PUB)}>
+                  <X size={14} /> Cancel Edit
+                </button>
+              )}
+            </div>
             <div className="grid-2" style={{ gap: "0.85rem" }}>
               <div>
                 <label className="muted" style={{ fontSize: "0.76rem" }}>Title *</label>
@@ -477,6 +560,7 @@ export default function CmsManager({
                   <option value="Accepted">Accepted</option>
                   <option value="Under review">Under review</option>
                   <option value="Filed">Filed</option>
+                  <option value="Granted">Granted</option>
                 </select>
               </div>
               <div>
@@ -501,7 +585,7 @@ export default function CmsManager({
               <textarea className="textarea" rows={3} value={pubForm.abstract} onChange={(e) => setPubForm({ ...pubForm, abstract: e.target.value })} />
             </div>
             <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}>
-              <Plus size={14} /> Save Publication
+              <Save size={14} /> {pubForm.slug ? "Update Publication Live" : "Save Publication Live"}
             </button>
           </form>
 
@@ -529,9 +613,31 @@ export default function CmsManager({
                       </span>
                     </td>
                     <td>
-                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                      <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => {
+                            setPubForm({
+                              slug: p.slug,
+                              title: p.title || "",
+                              pub_type: p.pub_type || "JOURNAL",
+                              status: p.status || "Published online",
+                              year: p.year || 2026,
+                              venue: p.venue || "",
+                              authors: Array.isArray(p.authors) ? p.authors.join(", ") : "",
+                              department_slugs: Array.isArray(p.department_slugs) ? p.department_slugs.join(", ") : "",
+                              citations: p.citations || 0,
+                              doi_url: p.doi_url || "",
+                              abstract: p.abstract || "",
+                            });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                        >
+                          <Edit3 size={14} /> Edit
+                        </button>
                         {p.approval_status !== "approved" && (
-                          <button type="button" className="btn btn--primary btn--sm" onClick={() => approvePub(p.id, "approved")} title="Approve">
+                          <button type="button" className="btn btn--primary btn--sm" onClick={() => approvePub(p.id, "approved")}>
                             <Check size={14} /> Approve
                           </button>
                         )}
@@ -548,20 +654,25 @@ export default function CmsManager({
         </>
       )}
 
-      {/* NEWS & EVENTS TAB (WITH IMAGE UPLOAD) */}
+      {/* NEWS & EVENTS TAB (ADD + EDIT + IMAGE UPLOAD) */}
       {tab === "news" && (
         <>
           <form
             className="card card--accent-top"
             onSubmit={(e) => {
               e.preventDefault();
-              saveResource("news_events", newsForm, () =>
-                setNewsForm({ ...newsForm, title: "", summary: "", content: "", event_location: "" })
-              );
+              saveResource("news_events", newsForm, () => setNewsForm(EMPTY_NEWS()), "News / Event");
             }}
             style={{ display: "grid", gap: "0.9rem" }}
           >
-            <h3 style={{ margin: 0 }}>Publish News or Event</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+              <h3 style={{ margin: 0 }}>{newsForm.slug ? `Editing: ${newsForm.title}` : "Publish News or Event"}</h3>
+              {newsForm.slug && (
+                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setNewsForm(EMPTY_NEWS())}>
+                  <X size={14} /> Cancel Edit
+                </button>
+              )}
+            </div>
             <ImageUploader
               label="Cover Photo (Upload or URL)"
               value={newsForm.image_url}
@@ -592,9 +703,12 @@ export default function CmsManager({
               </div>
             </div>
             <input className="input" required placeholder="Headline *" value={newsForm.title} onChange={(e) => setNewsForm({ ...newsForm, title: e.target.value })} />
+            <input className="input" placeholder="Event location (if event)" value={newsForm.event_location} onChange={(e) => setNewsForm({ ...newsForm, event_location: e.target.value })} />
             <input className="input" placeholder="Short summary" value={newsForm.summary} onChange={(e) => setNewsForm({ ...newsForm, summary: e.target.value })} />
             <textarea className="textarea" rows={3} placeholder="Full story / event details" value={newsForm.content} onChange={(e) => setNewsForm({ ...newsForm, content: e.target.value })} />
-            <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}><Plus size={14} /> Publish Item</button>
+            <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}>
+              <Save size={14} /> {newsForm.slug ? "Update Live" : "Publish Live"}
+            </button>
           </form>
 
           <div className="table-wrap">
@@ -606,7 +720,32 @@ export default function CmsManager({
                     <td><strong>{n.title}</strong></td>
                     <td><span className="badge badge--muted">{n.kind} · {n.category}</span></td>
                     <td>{n.published_date}</td>
-                    <td><button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("news_events", n.id)}><Trash2 size={14} /></button></td>
+                    <td>
+                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => {
+                            setNewsForm({
+                              slug: n.slug,
+                              kind: n.kind || "news",
+                              category: n.category || "Announcement",
+                              title: n.title || "",
+                              summary: n.summary || "",
+                              content: n.content || "",
+                              published_date: n.published_date || "",
+                              event_location: n.event_location || "",
+                              image_url: n.image_url || "/assets/img/projects/placeholder.svg",
+                              is_featured: Boolean(n.is_featured),
+                            });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                        >
+                          <Edit3 size={14} /> Edit
+                        </button>
+                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("news_events", n.id)}><Trash2 size={14} /></button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -615,20 +754,25 @@ export default function CmsManager({
         </>
       )}
 
-      {/* PHOTO GALLERY TAB (WITH MULTI-PHOTO UPLOAD) */}
+      {/* PHOTO GALLERY TAB (ADD + EDIT + MULTI-PHOTO UPLOAD) */}
       {tab === "gallery" && (
         <>
           <form
             className="card card--accent-top"
             onSubmit={(e) => {
               e.preventDefault();
-              saveResource("gallery", albumForm, () =>
-                setAlbumForm({ slug: "", title: "", category: "Lab Life", album_date: "2026", description: "", cover_url: "/assets/img/hero.svg", photos: [] })
-              );
+              saveResource("gallery", albumForm, () => setAlbumForm(EMPTY_ALBUM), "Gallery Album");
             }}
             style={{ display: "grid", gap: "0.9rem" }}
           >
-            <h3 style={{ margin: 0 }}>Create / Update Photo Album</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+              <h3 style={{ margin: 0 }}>{albumForm.slug ? `Editing Album: ${albumForm.title}` : "Create / Update Photo Album"}</h3>
+              {albumForm.slug && (
+                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setAlbumForm(EMPTY_ALBUM)}>
+                  <X size={14} /> Cancel Edit
+                </button>
+              )}
+            </div>
             <ImageUploader
               label="Album Cover Photo"
               value={albumForm.cover_url}
@@ -644,20 +788,9 @@ export default function CmsManager({
 
             <div style={{ padding: "0.9rem", borderRadius: "0.75rem", background: "var(--surface-2)", display: "grid", gap: "0.75rem" }}>
               <strong style={{ fontSize: "0.88rem" }}>Album Photos ({albumForm.photos.length})</strong>
-              <ImageUploader
-                label="Add Photo to Album"
-                value={newAlbumPhotoUrl}
-                onChange={setNewAlbumPhotoUrl}
-                onNotify={onNotify}
-              />
+              <ImageUploader label="Add Photo to Album" value={newAlbumPhotoUrl} onChange={setNewAlbumPhotoUrl} onNotify={onNotify} />
               <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-                <input
-                  className="input"
-                  style={{ flex: "1 1 200px" }}
-                  placeholder="Photo caption (optional)"
-                  value={newAlbumPhotoCaption}
-                  onChange={(e) => setNewAlbumPhotoCaption(e.target.value)}
-                />
+                <input className="input" style={{ flex: "1 1 200px" }} placeholder="Photo caption (optional)" value={newAlbumPhotoCaption} onChange={(e) => setNewAlbumPhotoCaption(e.target.value)} />
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"
@@ -671,14 +804,22 @@ export default function CmsManager({
                     setNewAlbumPhotoCaption("");
                   }}
                 >
-                  <Plus size={14} /> Add Photo to List
+                  <Plus size={14} /> Add Photo to Album
                 </button>
               </div>
               {albumForm.photos.length > 0 && (
                 <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
                   {albumForm.photos.map((ph, i) => (
-                    <span key={i} className="badge badge--muted">
+                    <span key={i} className="badge badge--muted" style={{ gap: 6 }}>
                       Photo #{i + 1} {ph.caption ? `(${ph.caption})` : ""}
+                      <button
+                        type="button"
+                        onClick={() => setAlbumForm((prev) => ({ ...prev, photos: prev.photos.filter((_, idx) => idx !== i) }))}
+                        style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0 }}
+                        aria-label="Remove photo"
+                      >
+                        <X size={12} />
+                      </button>
                     </span>
                   ))}
                 </div>
@@ -686,7 +827,7 @@ export default function CmsManager({
             </div>
 
             <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}>
-              <Plus size={14} /> Save Album
+              <Save size={14} /> Save Album Live
             </button>
           </form>
 
@@ -699,7 +840,29 @@ export default function CmsManager({
                     <td><strong>{a.title}</strong></td>
                     <td>{a.category} · {a.album_date}</td>
                     <td>{(a.photos || []).length}</td>
-                    <td><button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("gallery", a.id)}><Trash2 size={14} /></button></td>
+                    <td>
+                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => {
+                            setAlbumForm({
+                              slug: a.slug,
+                              title: a.title || "",
+                              category: a.category || "Lab Life",
+                              album_date: a.album_date || "",
+                              description: a.description || "",
+                              cover_url: a.cover_url || "/assets/img/hero.svg",
+                              photos: Array.isArray(a.photos) ? a.photos : [],
+                            });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                        >
+                          <Edit3 size={14} /> Edit
+                        </button>
+                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("gallery", a.id)}><Trash2 size={14} /></button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -708,28 +871,50 @@ export default function CmsManager({
         </>
       )}
 
-      {/* POSITIONS TAB */}
+      {/* POSITIONS TAB (ADD + EDIT) */}
       {tab === "positions" && ["admin", "hr"].includes(userRole) && (
         <>
           <form
             className="card card--accent-top"
             onSubmit={(e) => {
               e.preventDefault();
-              saveResource("positions", posForm, () => setPosForm({ ...posForm, title: "", summary: "" }));
+              saveResource(
+                "positions",
+                {
+                  ...posForm,
+                  responsibilities: posForm.responsibilities.split("\n").map((s) => s.trim()).filter(Boolean),
+                  eligibility: posForm.eligibility.split("\n").map((s) => s.trim()).filter(Boolean),
+                },
+                () => setPosForm(EMPTY_POSITION),
+                "Open Position"
+              );
             }}
             style={{ display: "grid", gap: "0.85rem" }}
           >
-            <h3 style={{ margin: 0 }}>Create Recruitment Track / Open Position</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+              <h3 style={{ margin: 0 }}>{posForm.slug ? `Editing Position: ${posForm.title}` : "Create Recruitment Track / Open Position"}</h3>
+              {posForm.slug && (
+                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setPosForm(EMPTY_POSITION)}>
+                  <X size={14} /> Cancel Edit
+                </button>
+              )}
+            </div>
             <div className="grid-3" style={{ gap: "0.85rem" }}>
               <input className="input" required placeholder="Position title *" value={posForm.title} onChange={(e) => setPosForm({ ...posForm, title: e.target.value })} />
-              <input className="input" placeholder="Type (e.g. Fellowship)" value={posForm.type} onChange={(e) => setPosForm({ ...posForm, type: e.target.value })} />
+              <input className="input" placeholder="Type (e.g. General membership)" value={posForm.type} onChange={(e) => setPosForm({ ...posForm, type: e.target.value })} />
               <select className="select" value={posForm.status} onChange={(e) => setPosForm({ ...posForm, status: e.target.value })}>
                 <option value="Open">Open</option>
                 <option value="Closed">Closed</option>
               </select>
+              <input className="input" placeholder="Membership tier" value={posForm.membership_tier} onChange={(e) => setPosForm({ ...posForm, membership_tier: e.target.value })} />
+              <input className="input" placeholder="Location" value={posForm.location} onChange={(e) => setPosForm({ ...posForm, location: e.target.value })} />
             </div>
             <textarea className="textarea" rows={2} placeholder="Role summary" value={posForm.summary} onChange={(e) => setPosForm({ ...posForm, summary: e.target.value })} />
-            <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}><Plus size={14} /> Save Position</button>
+            <div className="grid-2" style={{ gap: "0.85rem" }}>
+              <textarea className="textarea" rows={3} placeholder="Responsibilities (one per line)" value={posForm.responsibilities} onChange={(e) => setPosForm({ ...posForm, responsibilities: e.target.value })} />
+              <textarea className="textarea" rows={3} placeholder="Eligibility criteria (one per line)" value={posForm.eligibility} onChange={(e) => setPosForm({ ...posForm, eligibility: e.target.value })} />
+            </div>
+            <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}><Save size={14} /> Save Position Live</button>
           </form>
 
           <div className="table-wrap">
@@ -740,8 +925,34 @@ export default function CmsManager({
                   <tr key={p.id}>
                     <td><strong>{p.title}</strong></td>
                     <td>{p.type}</td>
-                    <td><span className="badge badge--emerald">{p.status}</span></td>
-                    <td><button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("positions", p.id)}><Trash2 size={14} /></button></td>
+                    <td><span className={`badge ${p.status === "Open" ? "badge--emerald" : "badge--muted"}`}>{p.status}</span></td>
+                    <td>
+                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => {
+                            setPosForm({
+                              slug: p.slug,
+                              title: p.title || "",
+                              type: p.type || "",
+                              membership_tier: p.membership_tier || "",
+                              location: p.location || "",
+                              department_slug: p.department_slug || "",
+                              status: p.status || "Open",
+                              summary: p.summary || "",
+                              responsibilities: Array.isArray(p.responsibilities) ? p.responsibilities.join("\n") : "",
+                              eligibility: Array.isArray(p.eligibility) ? p.eligibility.join("\n") : "",
+                              how_to_apply: p.how_to_apply || "",
+                            });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                        >
+                          <Edit3 size={14} /> Edit
+                        </button>
+                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("positions", p.id)}><Trash2 size={14} /></button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -750,36 +961,69 @@ export default function CmsManager({
         </>
       )}
 
-      {/* DEPARTMENTS TAB */}
+      {/* DEPARTMENTS TAB (ADD + EDIT + DELETE) */}
       {tab === "departments" && userRole === "admin" && (
         <>
           <form
             className="card card--accent-top"
             onSubmit={(e) => {
               e.preventDefault();
-              saveResource("departments", deptForm, () => setDeptForm({ slug: "", name: "", short_desc: "", lead_name: "", tags: "" }));
+              saveResource("departments", deptForm, () => setDeptForm(EMPTY_DEPT), "Department");
             }}
             style={{ display: "grid", gap: "0.85rem" }}
           >
-            <h3 style={{ margin: 0 }}>Add / Update Research Department</h3>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+              <h3 style={{ margin: 0 }}>{deptForm.slug ? `Editing Department: ${deptForm.name}` : "Add / Update Research Department"}</h3>
+              {deptForm.slug && (
+                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDeptForm(EMPTY_DEPT)}>
+                  <X size={14} /> Cancel Edit
+                </button>
+              )}
+            </div>
             <div className="grid-2" style={{ gap: "0.85rem" }}>
               <input className="input" required placeholder="Department Name *" value={deptForm.name} onChange={(e) => setDeptForm({ ...deptForm, name: e.target.value })} />
               <input className="input" placeholder="Lead Name" value={deptForm.lead_name} onChange={(e) => setDeptForm({ ...deptForm, lead_name: e.target.value })} />
             </div>
             <input className="input" placeholder="Short description" value={deptForm.short_desc} onChange={(e) => setDeptForm({ ...deptForm, short_desc: e.target.value })} />
+            <textarea className="textarea" rows={2} placeholder="Full description" value={deptForm.description} onChange={(e) => setDeptForm({ ...deptForm, description: e.target.value })} />
             <input className="input" placeholder="Tags (comma-separated)" value={deptForm.tags} onChange={(e) => setDeptForm({ ...deptForm, tags: e.target.value })} />
-            <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}><Plus size={14} /> Save Department</button>
+            <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}><Save size={14} /> Save Department Live</button>
           </form>
 
           <div className="table-wrap">
             <table className="data-table">
-              <thead><tr><th>Department</th><th>Lead</th><th>Members</th></tr></thead>
+              <thead><tr><th>Department</th><th>Lead</th><th>Members</th><th>Actions</th></tr></thead>
               <tbody>
                 {departments.map((d) => (
                   <tr key={d.id}>
                     <td><strong>{d.name}</strong><div className="muted" style={{ fontSize: "0.78rem" }}>{d.slug}</div></td>
                     <td>{d.lead_name}</td>
                     <td>{members.filter((m) => (m.department_slugs || []).includes(d.slug)).length}</td>
+                    <td>
+                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => {
+                            setDeptForm({
+                              slug: d.slug,
+                              name: d.name || "",
+                              short_desc: d.short_desc || "",
+                              description: d.description || "",
+                              icon: d.icon || "brainCircuit",
+                              lead_name: d.lead_name || "",
+                              lead_title: d.lead_title || "",
+                              tags: Array.isArray(d.tags) ? d.tags.join(", ") : "",
+                              sort_order: d.sort_order ?? 10,
+                            });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                        >
+                          <Edit3 size={14} /> Edit
+                        </button>
+                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("departments", d.id)}><Trash2 size={14} /></button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -788,36 +1032,150 @@ export default function CmsManager({
         </>
       )}
 
-      {/* SITE SETTINGS TAB */}
+      {/* COMPLETE SITE SETTINGS TAB (INSTANT LIVE CONTROL OVER ALL TEXTS, HERO SLIDES, CONTACT & POLICIES) */}
       {tab === "site" && userRole === "admin" && (
-        <form
-          className="card card--accent-top"
-          onSubmit={(e) => {
-            e.preventDefault();
-            saveResource("site", siteForm);
-          }}
-          style={{ display: "grid", gap: "0.9rem" }}
-        >
-          <h3 style={{ margin: 0 }}>Global Site Settings</h3>
-          <div className="grid-2" style={{ gap: "0.85rem" }}>
-            <div>
-              <label className="muted" style={{ fontSize: "0.76rem" }}>Contact Email</label>
-              <input className="input" value={siteForm.email} onChange={(e) => setSiteForm({ ...siteForm, email: e.target.value })} />
+        <form onSubmit={saveFullSiteSettings} style={{ display: "grid", gap: "1.25rem" }}>
+          <div className="card card--accent-top" style={{ display: "grid", gap: "0.9rem" }}>
+            <h3 style={{ margin: 0 }}>1. Brand, Contact &amp; Footer Info</h3>
+            <div className="grid-3" style={{ gap: "0.85rem" }}>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Brand Name</label>
+                <input className="input" value={siteForm.name} onChange={(e) => setSiteForm({ ...siteForm, name: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Subtitle</label>
+                <input className="input" value={siteForm.short} onChange={(e) => setSiteForm({ ...siteForm, short: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Email</label>
+                <input className="input" value={siteForm.email} onChange={(e) => setSiteForm({ ...siteForm, email: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Phone</label>
+                <input className="input" value={siteForm.phone} onChange={(e) => setSiteForm({ ...siteForm, phone: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Messenger / Facebook URL</label>
+                <input className="input" value={siteForm.messengerUrl} onChange={(e) => setSiteForm({ ...siteForm, messengerUrl: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>WhatsApp URL</label>
+                <input className="input" value={siteForm.whatsappUrl} onChange={(e) => setSiteForm({ ...siteForm, whatsappUrl: e.target.value })} />
+              </div>
             </div>
             <div>
-              <label className="muted" style={{ fontSize: "0.76rem" }}>Phone</label>
-              <input className="input" value={siteForm.phone} onChange={(e) => setSiteForm({ ...siteForm, phone: e.target.value })} />
+              <label className="muted" style={{ fontSize: "0.76rem" }}>Full Site Title</label>
+              <input className="input" value={siteForm.fullName} onChange={(e) => setSiteForm({ ...siteForm, fullName: e.target.value })} />
+            </div>
+            <div className="grid-2" style={{ gap: "0.85rem" }}>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Tagline</label>
+                <input className="input" value={siteForm.tagline} onChange={(e) => setSiteForm({ ...siteForm, tagline: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Motto</label>
+                <input className="input" value={siteForm.motto} onChange={(e) => setSiteForm({ ...siteForm, motto: e.target.value })} />
+              </div>
+            </div>
+            <div>
+              <label className="muted" style={{ fontSize: "0.76rem" }}>Address (one line per row)</label>
+              <textarea className="textarea" rows={2} value={siteForm.addressText} onChange={(e) => setSiteForm({ ...siteForm, addressText: e.target.value })} />
             </div>
           </div>
-          <div>
-            <label className="muted" style={{ fontSize: "0.76rem" }}>Tagline</label>
-            <input className="input" value={siteForm.tagline} onChange={(e) => setSiteForm({ ...siteForm, tagline: e.target.value })} />
+
+          <div className="card card--accent-top" style={{ display: "grid", gap: "1rem" }}>
+            <h3 style={{ margin: 0 }}>2. Homepage Hero Carousel &amp; Marquee Ticker</h3>
+            {siteForm.heroSlides.map((slide, idx) => (
+              <div key={idx} style={{ padding: "1rem", borderRadius: "0.85rem", background: "var(--surface-2)", display: "grid", gap: "0.75rem" }}>
+                <strong>Hero Slide #{idx + 1}</strong>
+                <div className="grid-2" style={{ gap: "0.75rem" }}>
+                  <input
+                    className="input"
+                    placeholder="Eyebrow badge"
+                    value={slide.eyebrow || ""}
+                    onChange={(e) => {
+                      const next = [...siteForm.heroSlides];
+                      next[idx] = { ...slide, eyebrow: e.target.value };
+                      setSiteForm({ ...siteForm, heroSlides: next });
+                    }}
+                  />
+                  <input
+                    className="input"
+                    placeholder="Headline"
+                    value={slide.headline || ""}
+                    onChange={(e) => {
+                      const next = [...siteForm.heroSlides];
+                      next[idx] = { ...slide, headline: e.target.value };
+                      setSiteForm({ ...siteForm, heroSlides: next });
+                    }}
+                  />
+                </div>
+                <input
+                  className="input"
+                  placeholder="Subtitle"
+                  value={slide.sub || ""}
+                  onChange={(e) => {
+                    const next = [...siteForm.heroSlides];
+                    next[idx] = { ...slide, sub: e.target.value };
+                    setSiteForm({ ...siteForm, heroSlides: next });
+                  }}
+                />
+                <ImageUploader
+                  label={`Slide #${idx + 1} Background Photo`}
+                  value={slide.image || ""}
+                  onChange={(url) => {
+                    const next = [...siteForm.heroSlides];
+                    next[idx] = { ...slide, image: url };
+                    setSiteForm({ ...siteForm, heroSlides: next });
+                  }}
+                  onNotify={onNotify}
+                />
+              </div>
+            ))}
+            <div>
+              <label className="muted" style={{ fontSize: "0.76rem" }}>Hero Marquee Topics (comma-separated)</label>
+              <input className="input" value={siteForm.tickerText} onChange={(e) => setSiteForm({ ...siteForm, tickerText: e.target.value })} />
+            </div>
+            <div>
+              <label className="muted" style={{ fontSize: "0.76rem" }}>Advisor &amp; Collaborator Universities (one per line)</label>
+              <textarea className="textarea" rows={3} value={siteForm.universitiesText} onChange={(e) => setSiteForm({ ...siteForm, universitiesText: e.target.value })} />
+            </div>
           </div>
-          <div>
-            <label className="muted" style={{ fontSize: "0.76rem" }}>Lab Motto</label>
-            <input className="input" value={siteForm.motto} onChange={(e) => setSiteForm({ ...siteForm, motto: e.target.value })} />
+
+          <div className="card card--accent-top" style={{ display: "grid", gap: "0.9rem" }}>
+            <h3 style={{ margin: 0 }}>3. Vision Statement &amp; Lab Policies</h3>
+            <div>
+              <label className="muted" style={{ fontSize: "0.76rem" }}>Lab Vision (/about/vision-mission)</label>
+              <textarea className="textarea" rows={2} value={siteForm.visionText} onChange={(e) => setSiteForm({ ...siteForm, visionText: e.target.value })} />
+            </div>
+            {siteForm.policies.map((pol, idx) => (
+              <div key={idx} style={{ display: "grid", gap: "0.45rem" }}>
+                <input
+                  className="input"
+                  value={pol.title}
+                  onChange={(e) => {
+                    const next = [...siteForm.policies];
+                    next[idx] = { ...pol, title: e.target.value };
+                    setSiteForm({ ...siteForm, policies: next });
+                  }}
+                />
+                <textarea
+                  className="textarea"
+                  rows={2}
+                  value={pol.body}
+                  onChange={(e) => {
+                    const next = [...siteForm.policies];
+                    next[idx] = { ...pol, body: e.target.value };
+                    setSiteForm({ ...siteForm, policies: next });
+                  }}
+                />
+              </div>
+            ))}
           </div>
-          <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}>Save Settings</button>
+
+          <button type="submit" className="btn btn--primary" style={{ justifySelf: "start" }}>
+            <Save size={16} /> Save &amp; Publish All Site Settings Live
+          </button>
         </form>
       )}
     </div>

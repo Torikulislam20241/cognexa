@@ -1,43 +1,53 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 const DataContext = createContext(null);
+const SYNC_CHANNEL = "cognexa_live_sync";
+const SYNC_KEY = "cognexa_last_sync";
 
 const FALLBACK_SITE = {
   name: "Cognexa",
-  fullName: "Cognexa — AI Research & Innovation Lab",
-  short: "AI Research & Innovation Lab",
+  fullName: "Cognexa — Centre for Intelligence, Knowledge and Innovation (CIKI)",
+  short: "Centre for Intelligence, Knowledge and Innovation",
   established: "2023",
-  locationBadge: "Since 2023 · Dhaka, Bangladesh",
-  tagline: "Creating Research Pioneers — Advancing Trustworthy AI for Bangladesh & Beyond.",
-  motto: "Curiosity drives us. Rigor validates us. Discovery connects us.",
-  email: "info@cognexa.org",
-  phone: "+880 1700 000000",
-  phoneHref: "+8801700000000",
-  address: ["Cognexa Research Hub, Sector 10, Uttara", "Dhaka 1230, Bangladesh"],
-  mapEmbed: "https://www.google.com/maps?q=Uttara+Dhaka+Bangladesh&output=embed",
-  messengerUrl: "https://m.me/",
-  whatsappUrl: "https://wa.me/8801700000000",
+  locationBadge: "Centre for Intelligence, Knowledge and Innovation · Dhaka, Bangladesh",
+  tagline: "Exploring the possibilities of intelligent computing—from understanding data to building a more sustainable future.",
+  motto: "Curiosity drives us. Discovery connects us.",
+  email: "info@cikilab.org",
+  phone: "01332828660",
+  phoneHref: "+8801332828660",
+  address: ["Road-1, House#31, Block-A, Niketan", "Gulshan-1, Dhaka-1212, Bangladesh"],
+  mapEmbed: "https://www.google.com/maps?q=Niketan+Gulshan+1+Dhaka+1212&output=embed",
+  messengerUrl: "https://www.facebook.com/share/1FxkmjwuSK/",
+  whatsappUrl: "https://wa.me/8801332828660",
   socials: [],
   heroSlides: [
     {
-      eyebrow: "Since 2023 · Dhaka, Bangladesh",
-      headline: "Creating Research Pioneers",
-      sub: "Pushing the boundaries of healthcare AI, Bengali NLP, computer vision, sustainable systems, and heritage computing from Bangladesh to the global research frontier.",
+      eyebrow: "Centre for Intelligence, Knowledge and Innovation",
+      headline: "Curiosity grows through collaboration.",
+      sub: "Exploring the possibilities of intelligent computing—from understanding data to building a more sustainable future.",
     },
   ],
   heroPills: [
-    { label: "Biomedical Imaging & Signal", slug: "biomedical-imaging" },
-    { label: "Computer Vision & Multimodal", slug: "computer-vision" },
-    { label: "Bengali NLP & LLMs", slug: "natural-language-processing" },
-    { label: "Cybersecurity & Green AI", slug: "cybersecurity-networking" },
+    { label: "Artificial Intelligence & ML", slug: "artificial-intelligence" },
+    { label: "Numismatics & Heritage", slug: "numismatics-heritage-research" },
+    { label: "Medical Imaging & Bio", slug: "medical-imaging" },
+    { label: "Sustainable & Green AI", slug: "green-computing" },
   ],
-  tickerItems: ["Deep Learning", "Medical Imaging", "Large Language Models", "Computer Vision", "Bengali NLP", "Explainable AI", "Green Computing"],
-  whyWeExist: { eyebrow: "Why We Exist", heading: "AI solutions for Bangladesh & beyond", sub: "", highlights: [], pillars: [] },
+  tickerItems: [
+    "Artificial Intelligence & ML",
+    "Numismatics & Heritage Research",
+    "Computer Vision & Image Processing",
+    "Medical Imaging & Bioinformatics",
+    "Data Science & Analytics",
+    "Robotics & Intelligent Systems",
+    "Sustainable & Green Computing",
+  ],
+  whyWeExist: { eyebrow: "Why We Exist", heading: "Intelligent computing for society & heritage", sub: "", highlights: [], pillars: [] },
   advisorUniversities: [],
   visionMission: { vision: "", pillars: [] },
   leadershipMessages: [],
-  hrGuidance: { heading: "Human Resource & Onboarding", intro: "", points: [] },
-  ethicsStatement: { heading: "Ethics Review Mandate", intro: "", scopes: [] },
+  hrGuidance: { heading: "Human Resource & Community Onboarding", intro: "", points: [] },
+  ethicsStatement: { heading: "Research Ethics & Governance Scope", intro: "", scopes: [] },
   policiesSections: [],
   recruitmentFaqs: [],
   universitiesList: [],
@@ -66,10 +76,15 @@ export function DataProvider({ children }) {
   const [publicLoading, setPublicLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const lastFetchRef = useRef(0);
 
-  const refreshPublic = useCallback(async () => {
+  const fetchPublic = useCallback(async ({ broadcast = false } = {}) => {
     try {
-      const res = await fetch("/api/public", { cache: "no-store" });
+      lastFetchRef.current = Date.now();
+      const res = await fetch(`/api/public?t=${Date.now()}`, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
+      });
       if (!res.ok) return;
       const data = await res.json();
       if (data?.site) {
@@ -84,6 +99,18 @@ export function DataProvider({ children }) {
           stats: data.stats || {},
         });
       }
+      if (broadcast && typeof window !== "undefined") {
+        try {
+          if ("BroadcastChannel" in window) {
+            const bc = new BroadcastChannel(SYNC_CHANNEL);
+            bc.postMessage({ type: "sync", at: Date.now() });
+            bc.close();
+          }
+          localStorage.setItem(SYNC_KEY, String(Date.now()));
+        } catch {
+          // Ignore storage/broadcast restrictions
+        }
+      }
     } catch (err) {
       console.error("Failed loading public data:", err);
     } finally {
@@ -91,9 +118,17 @@ export function DataProvider({ children }) {
     }
   }, []);
 
+  const refreshPublic = useCallback(
+    async (opts = { broadcast: true }) => fetchPublic(opts),
+    [fetchPublic]
+  );
+
   const refreshAuth = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth", { cache: "no-store", credentials: "include" });
+      const res = await fetch(`/api/auth?t=${Date.now()}`, {
+        cache: "no-store",
+        credentials: "include",
+      });
       if (!res.ok) {
         setUser(null);
         return null;
@@ -110,9 +145,45 @@ export function DataProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    refreshPublic();
+    fetchPublic({ broadcast: false });
     refreshAuth();
-  }, [refreshPublic, refreshAuth]);
+  }, [fetchPublic, refreshAuth]);
+
+  // Real-time cross-tab & window-focus live updates
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const throttledRefresh = () => {
+      if (Date.now() - lastFetchRef.current > 1200) {
+        fetchPublic({ broadcast: false });
+      }
+    };
+
+    const onFocus = () => throttledRefresh();
+    const onVisibility = () => {
+      if (!document.hidden) throttledRefresh();
+    };
+    const onStorage = (e) => {
+      if (e.key === SYNC_KEY) fetchPublic({ broadcast: false });
+    };
+
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("storage", onStorage);
+
+    let bc = null;
+    if ("BroadcastChannel" in window) {
+      bc = new BroadcastChannel(SYNC_CHANNEL);
+      bc.onmessage = () => fetchPublic({ broadcast: false });
+    }
+
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("storage", onStorage);
+      bc?.close();
+    };
+  }, [fetchPublic]);
 
   const login = async (email, password) => {
     const res = await fetch("/api/auth", {

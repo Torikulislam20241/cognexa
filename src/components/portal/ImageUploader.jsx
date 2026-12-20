@@ -81,6 +81,12 @@ export default function ImageUploader({
     }
   };
 
+  const canPreview =
+    value &&
+    (value.startsWith("data:image/") ||
+      /^https?:\/\/.+/i.test(value) ||
+      (value.startsWith("/") && /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(value)));
+
   return (
     <div style={{ display: "grid", gap: "0.5rem" }}>
       <label htmlFor={inputId} className="muted" style={{ fontSize: "0.78rem" }}>{label}</label>
@@ -98,7 +104,7 @@ export default function ImageUploader({
             flexShrink: 0,
           }}
         >
-          {value ? (
+          {canPreview ? (
             <img
               src={value}
               alt="Preview"

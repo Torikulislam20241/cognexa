@@ -300,11 +300,16 @@ export default function PortalPage() {
             <h1 style={{ fontSize: "clamp(1.5rem, 2.5vw, 2.1rem)", marginBottom: "0.3rem" }}>{cfg.title}</h1>
             <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>{cfg.desc}</p>
           </div>
-          {user.member_slug && (
-            <Link to={`/team/${user.member_slug}`} className="btn btn--ghost btn--sm">
-              View Public Profile <ExternalLink size={14} />
+          <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+            <Link to="/" target="_blank" rel="noreferrer noopener" className="btn btn--primary btn--sm">
+              Open Live Website <ExternalLink size={14} />
             </Link>
-          )}
+            {user.member_slug && (
+              <Link to={`/team/${user.member_slug}`} className="btn btn--ghost btn--sm">
+                View Public Profile <ExternalLink size={14} />
+              </Link>
+            )}
+          </div>
         </div>
 
         {notice && (
