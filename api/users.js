@@ -60,7 +60,8 @@ export async function POST(request) {
     const wingName = sanitizeString(body.wing_name, 120);
     const membershipTier = sanitizeString(body.membership_tier, 80) || "General Member";
     const roleTitle = sanitizeString(body.role_title, 160) || membershipTier;
-    const affiliation = sanitizeString(body.affiliation, 200) || "Cognexa AI Research & Innovation Lab";
+    const affiliation = sanitizeString(body.affiliation, 200) || "Cognexa — CIKI Research Lab";
+    const photoUrl = sanitizeString(body.photo_url, 500000) || "/assets/img/team/placeholder.svg";
     const createPublicProfile = body.create_public_profile !== false;
 
     if (!email || !email.includes("@") || !fullName) {
@@ -89,7 +90,7 @@ export async function POST(request) {
           slug, name, role_title, group_name, membership_tier, badge, affiliation,
           wing_name, wing_role, photo_url, bio, interests, department_slugs, links, sort_order
         ) VALUES (
-          $1,$2,$3,$4,$5,$6,$7,$8,$9,'/assets/img/team/placeholder.svg',$10::jsonb,'[]'::jsonb,$11::jsonb,$12::jsonb,99
+          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,'[]'::jsonb,$12::jsonb,$13::jsonb,99
         )`,
         [
           memberSlug,
@@ -101,6 +102,7 @@ export async function POST(request) {
           affiliation,
           wingName,
           wingName ? `${roleTitle}` : "",
+          photoUrl,
           JSON.stringify([`${fullName} is a ${roleTitle} at Cognexa.`]),
           JSON.stringify(departmentSlug ? [departmentSlug] : []),
           JSON.stringify({ email }),

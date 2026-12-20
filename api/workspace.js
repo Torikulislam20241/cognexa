@@ -1,7 +1,16 @@
+import { put } from "@vercel/blob";
 import { ensureDbReady } from "../server/ensureDb.js";
 import { one, query } from "../server/db.js";
 import { json, requireAuth } from "../server/auth.js";
-import { asArray, readBody, sanitizeString } from "../server/helpers.js";
+import { asArray, readBody, sanitizeString, slugify } from "../server/helpers.js";
+
+const ALLOWED_IMAGE_MIME = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/svg+xml",
+]);
 
 export async function GET(request) {
   try {
@@ -105,6 +114,37 @@ export async function POST(request) {
     const body = await readBody(request);
     if (!body) return json({ error: "Invalid JSON payload." }, 400);
 
+    if (body.kind === "upload") {
+      const dataUrl = String(body.dataUrl || "");
+      const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+      if (!match) {
+        return json({ error: "Please select a valid image file (JPG, PNG, or WebP)." }, 400);
+      }
+      const mime = match[1].toLowerCase();
+      if (!ALLOWED_IMAGE_MIME.has(mime)) {
+        return json({ error: `Unsupported image type: ${mime}` }, 400);
+      }
+      const buffer = Buffer.from(match[2], "base64");
+      if (buffer.length > 3 * 1024 * 1024) {
+        return json({ error: "Image file is too large (max 3 MB)." }, 400);
+      }
+
+      const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : mime === "image/gif" ? "gif" : mime === "image/svg+xml" ? "svg" : "jpg";
+      const safeBase = slugify(String(body.filename || "photo").replace(/\.[^.]+$/, "")) || "photo";
+
+      if (process.env.BLOB_READ_WRITE_TOKEN) {
+        const blob = await put(`cognexa/${Date.now()}-${safeBase}.${ext}`, buffer, {
+          access: "public",
+          contentType: mime,
+          token: process.env.BLOB_READ_WRITE_TOKEN,
+        });
+        return json({ url: blob.url, storage: "vercel-blob" }, 201);
+      }
+
+      // Fallback when BLOB_READ_WRITE_TOKEN isn't configured locally
+      return json({ url: dataUrl, storage: "inline" }, 201);
+    }
+
     if (body.kind === "task") {
       if (!["admin", "hr", "lead"].includes(user.role)) {
         return json({ error: "Only Admin, HR, or Lab Leads can create tasks." }, 403);
@@ -180,7 +220,7 @@ export async function POST(request) {
     return json({ error: "Unsupported workspace item." }, 400);
   } catch (err) {
     console.error("POST /api/workspace failed:", err);
-    return json({ error: "Failed to create workspace entry." }, 500);
+    return json({ error: err.message || "Failed to create workspace entry." }, 500);
   }
 }
 
@@ -251,7 +291,7 @@ export async function PATCH(request) {
           JSON.stringify(bioArr.length ? bioArr : existing.bio),
           JSON.stringify(asArray(body.interests)),
           JSON.stringify(typeof body.links === "object" && body.links ? body.links : existing.links),
-          sanitizeString(body.photo_url, 500) || existing.photo_url,
+          sanitizeString(body.photo_url, 500000) || existing.photo_url,
           user.member_slug,
         ]
       );

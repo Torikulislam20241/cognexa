@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { KeyRound, Plus, RefreshCw, Trash2, UserCheck, UserPlus, UserX } from "lucide-react";
+import ImageUploader from "./ImageUploader";
 
 const ROLE_OPTIONS = [
   { value: "admin", label: "Admin / Principal Investigator" },
@@ -43,7 +44,8 @@ export default function AccountsManager({
     wing_name: prefill?.wing_name || "",
     membership_tier: "General Member",
     role_title: "Research Assistant",
-    affiliation: prefill?.university || "Cognexa AI Research & Innovation Lab",
+    affiliation: prefill?.university || "IUBAT",
+    photo_url: "/assets/img/team/placeholder.svg",
     application_id: prefill?.application_id || null,
   }));
   const [busy, setBusy] = useState(false);
@@ -206,6 +208,13 @@ export default function AccountsManager({
               <input className="input" value={form.affiliation} onChange={(e) => setForm({ ...form, affiliation: e.target.value })} />
             </div>
           </div>
+
+          <ImageUploader
+            label="Member Portrait Photo (Optional — Upload or URL)"
+            value={form.photo_url}
+            onChange={(url) => setForm((prev) => ({ ...prev, photo_url: url }))}
+            onNotify={onNotify}
+          />
 
           <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }} disabled={busy}>
             <Plus size={15} /> {busy ? "Creating Account..." : "Create Member Account"}

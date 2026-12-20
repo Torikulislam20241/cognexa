@@ -92,8 +92,8 @@ export default function WorkspaceTasksPanel({
             }}
             style={{ display: "grid", gap: "0.85rem" }}
           >
-            <div className="grid-3" style={{ gap: "0.8rem" }}>
-              <div style={{ gridColumn: "span 2" }}>
+            <div className="grid-2" style={{ gap: "0.8rem" }}>
+              <div>
                 <label className="muted" style={{ fontSize: "0.76rem" }}>Task Title *</label>
                 <input className="input" required value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} placeholder="e.g. Run ablation experiments for Table 3" />
               </div>
@@ -105,6 +105,8 @@ export default function WorkspaceTasksPanel({
                   <option value="Low">Low</option>
                 </select>
               </div>
+            </div>
+            <div className="grid-3" style={{ gap: "0.8rem" }}>
               <div>
                 <label className="muted" style={{ fontSize: "0.76rem" }}>Assign to Member</label>
                 <select className="select" value={taskForm.assigned_to_user_id} onChange={(e) => setTaskForm({ ...taskForm, assigned_to_user_id: e.target.value })}>

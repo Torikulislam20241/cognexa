@@ -1,5 +1,35 @@
 import { useState } from "react";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check, Edit3, Plus, Trash2, X } from "lucide-react";
+import ImageUploader from "./ImageUploader";
+
+const EMPTY_MEMBER = {
+  slug: "",
+  name: "",
+  role_title: "",
+  group_name: "General Members",
+  membership_tier: "General Member",
+  badge: "General Member",
+  affiliation: "IUBAT",
+  sub_lab: "",
+  wing_name: "",
+  wing_role: "",
+  is_advisor: false,
+  is_ethics_member: false,
+  ethics_role: "",
+  is_hr_member: false,
+  hr_role: "",
+  photo_url: "/assets/img/team/placeholder.svg",
+  quote: "",
+  bio: "",
+  interests: "",
+  department_slugs: "",
+  email: "",
+  orcid: "",
+  scholar: "",
+  website: "",
+  linkedin: "",
+  sort_order: 50,
+};
 
 export default function CmsManager({
   userRole,
@@ -7,8 +37,29 @@ export default function CmsManager({
   onRefresh,
   onNotify,
 }) {
-  const [tab, setTab] = useState("publications");
-  const { departments = [], members = [], publications = [], newsEvents = [], positions = [], site = {} } = cmsData;
+  const [tab, setTab] = useState("members");
+  const {
+    departments = [],
+    members = [],
+    publications = [],
+    newsEvents = [],
+    positions = [],
+    albums = [],
+    site = {},
+  } = cmsData;
+
+  const [memberForm, setMemberForm] = useState(EMPTY_MEMBER);
+  const [albumForm, setAlbumForm] = useState({
+    slug: "",
+    title: "",
+    category: "Lab Life",
+    album_date: "2026",
+    description: "",
+    cover_url: "/assets/img/hero.svg",
+    photos: [],
+  });
+  const [newAlbumPhotoUrl, setNewAlbumPhotoUrl] = useState("");
+  const [newAlbumPhotoCaption, setNewAlbumPhotoCaption] = useState("");
 
   const [pubForm, setPubForm] = useState({
     title: "",
@@ -31,12 +82,13 @@ export default function CmsManager({
     content: "",
     published_date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
     event_location: "",
+    image_url: "/assets/img/projects/placeholder.svg",
   });
 
   const [posForm, setPosForm] = useState({
     title: "",
-    type: "Research Fellowship",
-    membership_tier: "General membership",
+    type: "General membership",
+    membership_tier: "General Member",
     location: "Dhaka / Hybrid",
     department_slug: departments[0]?.slug || "",
     status: "Open",
@@ -109,18 +161,100 @@ export default function CmsManager({
     }
   };
 
+  const editMember = (m) => {
+    setMemberForm({
+      slug: m.slug,
+      name: m.name || "",
+      role_title: m.role_title || "",
+      group_name: m.group_name || "General Members",
+      membership_tier: m.membership_tier || "General Member",
+      badge: m.badge || "General Member",
+      affiliation: m.affiliation || "",
+      sub_lab: m.sub_lab || "",
+      wing_name: m.wing_name || "",
+      wing_role: m.wing_role || "",
+      is_advisor: Boolean(m.is_advisor),
+      is_ethics_member: Boolean(m.is_ethics_member),
+      ethics_role: m.ethics_role || "",
+      is_hr_member: Boolean(m.is_hr_member),
+      hr_role: m.hr_role || "",
+      photo_url: m.photo_url || "/assets/img/team/placeholder.svg",
+      quote: m.quote || "",
+      bio: Array.isArray(m.bio) ? m.bio.join("\n\n") : m.bio || "",
+      interests: Array.isArray(m.interests) ? m.interests.join(", ") : "",
+      department_slugs: Array.isArray(m.department_slugs) ? m.department_slugs.join(", ") : "",
+      email: m.links?.email || "",
+      orcid: m.links?.orcid || "",
+      scholar: m.links?.scholar || "",
+      website: m.links?.website || "",
+      linkedin: m.links?.linkedin || "",
+      sort_order: m.sort_order ?? 50,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const submitMember = async (e) => {
+    e.preventDefault();
+    const bioArr = memberForm.bio
+      .split(/\n{2,}/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    await saveResource(
+      "members",
+      {
+        slug: memberForm.slug,
+        name: memberForm.name,
+        role_title: memberForm.role_title,
+        group_name: memberForm.group_name,
+        membership_tier: memberForm.membership_tier,
+        badge: memberForm.badge,
+        affiliation: memberForm.affiliation,
+        sub_lab: memberForm.sub_lab,
+        wing_name: memberForm.wing_name,
+        wing_role: memberForm.wing_role,
+        is_advisor: memberForm.is_advisor,
+        is_ethics_member: memberForm.is_ethics_member,
+        ethics_role: memberForm.ethics_role,
+        is_hr_member: memberForm.is_hr_member,
+        hr_role: memberForm.hr_role,
+        photo_url: memberForm.photo_url,
+        quote: memberForm.quote,
+        bio: bioArr,
+        interests: memberForm.interests,
+        department_slugs: memberForm.department_slugs,
+        sort_order: memberForm.sort_order,
+        links: {
+          email: memberForm.email,
+          orcid: memberForm.orcid,
+          scholar: memberForm.scholar,
+          website: memberForm.website,
+          linkedin: memberForm.linkedin,
+        },
+      },
+      () => setMemberForm(EMPTY_MEMBER)
+    );
+  };
+
   return (
     <div style={{ display: "grid", gap: "1.5rem" }}>
-      <div className="tabs" style={{ flexWrap: "wrap" }}>
+      <div className="tabs" style={{ flexWrap: "wrap", borderRadius: "1rem" }}>
+        {["admin", "hr"].includes(userRole) && (
+          <button type="button" className={`tab-btn${tab === "members" ? " active" : ""}`} onClick={() => setTab("members")}>
+            Team &amp; Advisors ({members.length})
+          </button>
+        )}
         <button type="button" className={`tab-btn${tab === "publications" ? " active" : ""}`} onClick={() => setTab("publications")}>
           Publications ({publications.length})
         </button>
         <button type="button" className={`tab-btn${tab === "news" ? " active" : ""}`} onClick={() => setTab("news")}>
           News &amp; Events ({newsEvents.length})
         </button>
+        <button type="button" className={`tab-btn${tab === "gallery" ? " active" : ""}`} onClick={() => setTab("gallery")}>
+          Photo Gallery ({albums.length})
+        </button>
         {["admin", "hr"].includes(userRole) && (
           <button type="button" className={`tab-btn${tab === "positions" ? " active" : ""}`} onClick={() => setTab("positions")}>
-            Open Positions ({positions.length})
+            Positions ({positions.length})
           </button>
         )}
         {userRole === "admin" && (
@@ -135,6 +269,169 @@ export default function CmsManager({
         )}
       </div>
 
+      {/* TEAM & ADVISORS TAB (WITH IMAGE UPLOAD) */}
+      {tab === "members" && ["admin", "hr"].includes(userRole) && (
+        <>
+          <form onSubmit={submitMember} className="card card--accent-top" style={{ display: "grid", gap: "1rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+              <h3 style={{ margin: 0 }}>{memberForm.slug ? `Editing Profile: ${memberForm.name}` : "Add Team Member or Advisor"}</h3>
+              {memberForm.slug && (
+                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMemberForm(EMPTY_MEMBER)}>
+                  <X size={14} /> Cancel Edit
+                </button>
+              )}
+            </div>
+
+            <ImageUploader
+              label="Member Portrait Photo (Upload or URL)"
+              value={memberForm.photo_url}
+              onChange={(url) => setMemberForm((prev) => ({ ...prev, photo_url: url }))}
+              onNotify={onNotify}
+            />
+
+            <div className="grid-3" style={{ gap: "0.85rem" }}>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Full Name *</label>
+                <input className="input" required value={memberForm.name} onChange={(e) => setMemberForm({ ...memberForm, name: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Role / Title *</label>
+                <input className="input" required value={memberForm.role_title} onChange={(e) => setMemberForm({ ...memberForm, role_title: e.target.value })} placeholder="BSc Student, IUBAT" />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Membership Tier</label>
+                <select className="select" value={memberForm.membership_tier} onChange={(e) => setMemberForm({ ...memberForm, membership_tier: e.target.value })}>
+                  <option value="Fellow Member">Fellow Member</option>
+                  <option value="Senior Member">Senior Member</option>
+                  <option value="General Member">General Member</option>
+                  <option value="Associate Member">Associate Member</option>
+                  <option value="Training Member">Training Member</option>
+                </select>
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Directory Group</label>
+                <select className="select" value={memberForm.group_name} onChange={(e) => setMemberForm({ ...memberForm, group_name: e.target.value })}>
+                  <option value="Fellow Members">Fellow Members</option>
+                  <option value="General Members">General Members</option>
+                  <option value="Advisors">Advisors</option>
+                  <option value="Principal Investigator">Principal Investigator</option>
+                  <option value="Management & Operations">Management &amp; Operations</option>
+                  <option value="Investigators & Lab Leads">Investigators &amp; Lab Leads</option>
+                  <option value="Research Associates">Research Associates</option>
+                  <option value="Research Assistants">Research Assistants</option>
+                  <option value="Interns & Research Students">Interns &amp; Research Students</option>
+                </select>
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Affiliation</label>
+                <input className="input" value={memberForm.affiliation} onChange={(e) => setMemberForm({ ...memberForm, affiliation: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Email</label>
+                <input className="input" value={memberForm.email} onChange={(e) => setMemberForm({ ...memberForm, email: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>ORCID URL</label>
+                <input className="input" value={memberForm.orcid} onChange={(e) => setMemberForm({ ...memberForm, orcid: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Google Scholar URL</label>
+                <input className="input" value={memberForm.scholar} onChange={(e) => setMemberForm({ ...memberForm, scholar: e.target.value })} />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Website / LinkedIn</label>
+                <input className="input" value={memberForm.website} onChange={(e) => setMemberForm({ ...memberForm, website: e.target.value })} />
+              </div>
+            </div>
+
+            <div className="grid-2" style={{ gap: "0.85rem" }}>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Department Slugs (comma-separated)</label>
+                <input className="input" value={memberForm.department_slugs} onChange={(e) => setMemberForm({ ...memberForm, department_slugs: e.target.value })} placeholder="artificial-intelligence, computer-vision" />
+              </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Research Interests (comma-separated)</label>
+                <input className="input" value={memberForm.interests} onChange={(e) => setMemberForm({ ...memberForm, interests: e.target.value })} placeholder="AI, Computer Vision, NLP" />
+              </div>
+            </div>
+
+            <div>
+              <label className="muted" style={{ fontSize: "0.76rem" }}>Biography</label>
+              <textarea className="textarea" rows={3} value={memberForm.bio} onChange={(e) => setMemberForm({ ...memberForm, bio: e.target.value })} />
+            </div>
+
+            <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", fontSize: "0.85rem" }}>
+              <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                <input type="checkbox" checked={memberForm.is_advisor} onChange={(e) => setMemberForm({ ...memberForm, is_advisor: e.target.checked })} />
+                Advisory Panel Member
+              </label>
+              <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                <input type="checkbox" checked={memberForm.is_ethics_member} onChange={(e) => setMemberForm({ ...memberForm, is_ethics_member: e.target.checked })} />
+                Ethics Committee
+              </label>
+              <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                <input type="checkbox" checked={memberForm.is_hr_member} onChange={(e) => setMemberForm({ ...memberForm, is_hr_member: e.target.checked })} />
+                HR Team
+              </label>
+            </div>
+
+            <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}>
+              <Plus size={14} /> {memberForm.slug ? "Update Member Profile" : "Add Member Profile"}
+            </button>
+          </form>
+
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Group / Tier</th>
+                  <th>Affiliation</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {members.map((m) => (
+                  <tr key={m.id}>
+                    <td>
+                      <div style={{ display: "flex", gap: "0.65rem", alignItems: "center" }}>
+                        <img
+                          src={m.photo_url || "/assets/img/team/placeholder.svg"}
+                          alt={m.name}
+                          width="36"
+                          height="36"
+                          style={{ width: 36, height: 36, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+                          onError={(e) => { e.currentTarget.src = "/assets/img/team/placeholder.svg"; }}
+                        />
+                        <div>
+                          <strong>{m.name}</strong>
+                          <div className="muted" style={{ fontSize: "0.76rem" }}>{m.role_title}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span className="badge badge--muted">{m.is_advisor ? "Advisory Panel" : m.membership_tier}</span>
+                    </td>
+                    <td style={{ fontSize: "0.82rem" }}>{m.affiliation}</td>
+                    <td>
+                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => editMember(m)} title="Edit / Upload Photo">
+                          <Edit3 size={14} /> Edit
+                        </button>
+                        <button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("members", m.id)} title="Delete">
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {/* PUBLICATIONS TAB */}
       {tab === "publications" && (
         <>
           <form
@@ -148,11 +445,17 @@ export default function CmsManager({
             style={{ display: "grid", gap: "0.9rem" }}
           >
             <h3 style={{ margin: 0 }}>Publish / Add Research Output</h3>
-            <div className="grid-3" style={{ gap: "0.85rem" }}>
-              <div style={{ gridColumn: "span 2" }}>
+            <div className="grid-2" style={{ gap: "0.85rem" }}>
+              <div>
                 <label className="muted" style={{ fontSize: "0.76rem" }}>Title *</label>
                 <input className="input" required value={pubForm.title} onChange={(e) => setPubForm({ ...pubForm, title: e.target.value })} />
               </div>
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Venue *</label>
+                <input className="input" required value={pubForm.venue} onChange={(e) => setPubForm({ ...pubForm, venue: e.target.value })} />
+              </div>
+            </div>
+            <div className="grid-3" style={{ gap: "0.85rem" }}>
               <div>
                 <label className="muted" style={{ fontSize: "0.76rem" }}>Year</label>
                 <input className="input" type="number" value={pubForm.year} onChange={(e) => setPubForm({ ...pubForm, year: Number(e.target.value) })} />
@@ -185,17 +488,17 @@ export default function CmsManager({
                 <input className="input" value={pubForm.authors} onChange={(e) => setPubForm({ ...pubForm, authors: e.target.value })} placeholder="Author A, Author B" />
               </div>
               <div>
-                <label className="muted" style={{ fontSize: "0.76rem" }}>Venue *</label>
-                <input className="input" required value={pubForm.venue} onChange={(e) => setPubForm({ ...pubForm, venue: e.target.value })} />
-              </div>
-              <div>
-                <label className="muted" style={{ fontSize: "0.76rem" }}>Department Slugs (comma-separated)</label>
-                <input className="input" value={pubForm.department_slugs} onChange={(e) => setPubForm({ ...pubForm, department_slugs: e.target.value })} placeholder="biomedical-imaging, computer-vision" />
+                <label className="muted" style={{ fontSize: "0.76rem" }}>Department Slugs</label>
+                <input className="input" value={pubForm.department_slugs} onChange={(e) => setPubForm({ ...pubForm, department_slugs: e.target.value })} placeholder="medical-imaging, data-science" />
               </div>
             </div>
             <div>
+              <label className="muted" style={{ fontSize: "0.76rem" }}>DOI / External URL</label>
+              <input className="input" value={pubForm.doi_url} onChange={(e) => setPubForm({ ...pubForm, doi_url: e.target.value })} placeholder="https://..." />
+            </div>
+            <div>
               <label className="muted" style={{ fontSize: "0.76rem" }}>Abstract</label>
-              <textarea className="textarea" rows={2} value={pubForm.abstract} onChange={(e) => setPubForm({ ...pubForm, abstract: e.target.value })} />
+              <textarea className="textarea" rows={3} value={pubForm.abstract} onChange={(e) => setPubForm({ ...pubForm, abstract: e.target.value })} />
             </div>
             <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}>
               <Plus size={14} /> Save Publication
@@ -245,6 +548,7 @@ export default function CmsManager({
         </>
       )}
 
+      {/* NEWS & EVENTS TAB (WITH IMAGE UPLOAD) */}
       {tab === "news" && (
         <>
           <form
@@ -255,9 +559,15 @@ export default function CmsManager({
                 setNewsForm({ ...newsForm, title: "", summary: "", content: "", event_location: "" })
               );
             }}
-            style={{ display: "grid", gap: "0.85rem" }}
+            style={{ display: "grid", gap: "0.9rem" }}
           >
             <h3 style={{ margin: 0 }}>Publish News or Event</h3>
+            <ImageUploader
+              label="Cover Photo (Upload or URL)"
+              value={newsForm.image_url}
+              onChange={(url) => setNewsForm((prev) => ({ ...prev, image_url: url }))}
+              onNotify={onNotify}
+            />
             <div className="grid-3" style={{ gap: "0.85rem" }}>
               <div>
                 <label className="muted" style={{ fontSize: "0.76rem" }}>Kind</label>
@@ -305,7 +615,101 @@ export default function CmsManager({
         </>
       )}
 
-      {tab === "positions" && (
+      {/* PHOTO GALLERY TAB (WITH MULTI-PHOTO UPLOAD) */}
+      {tab === "gallery" && (
+        <>
+          <form
+            className="card card--accent-top"
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveResource("gallery", albumForm, () =>
+                setAlbumForm({ slug: "", title: "", category: "Lab Life", album_date: "2026", description: "", cover_url: "/assets/img/hero.svg", photos: [] })
+              );
+            }}
+            style={{ display: "grid", gap: "0.9rem" }}
+          >
+            <h3 style={{ margin: 0 }}>Create / Update Photo Album</h3>
+            <ImageUploader
+              label="Album Cover Photo"
+              value={albumForm.cover_url}
+              onChange={(url) => setAlbumForm((prev) => ({ ...prev, cover_url: url }))}
+              onNotify={onNotify}
+            />
+            <div className="grid-3" style={{ gap: "0.85rem" }}>
+              <input className="input" required placeholder="Album Title *" value={albumForm.title} onChange={(e) => setAlbumForm({ ...albumForm, title: e.target.value })} />
+              <input className="input" placeholder="Category (Events / Lab Life)" value={albumForm.category} onChange={(e) => setAlbumForm({ ...albumForm, category: e.target.value })} />
+              <input className="input" placeholder="Date (e.g. Feb 2026)" value={albumForm.album_date} onChange={(e) => setAlbumForm({ ...albumForm, album_date: e.target.value })} />
+            </div>
+            <textarea className="textarea" rows={2} placeholder="Album description" value={albumForm.description} onChange={(e) => setAlbumForm({ ...albumForm, description: e.target.value })} />
+
+            <div style={{ padding: "0.9rem", borderRadius: "0.75rem", background: "var(--surface-2)", display: "grid", gap: "0.75rem" }}>
+              <strong style={{ fontSize: "0.88rem" }}>Album Photos ({albumForm.photos.length})</strong>
+              <ImageUploader
+                label="Add Photo to Album"
+                value={newAlbumPhotoUrl}
+                onChange={setNewAlbumPhotoUrl}
+                onNotify={onNotify}
+              />
+              <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+                <input
+                  className="input"
+                  style={{ flex: "1 1 200px" }}
+                  placeholder="Photo caption (optional)"
+                  value={newAlbumPhotoCaption}
+                  onChange={(e) => setNewAlbumPhotoCaption(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => {
+                    if (!newAlbumPhotoUrl) return;
+                    setAlbumForm((prev) => ({
+                      ...prev,
+                      photos: [...prev.photos, { url: newAlbumPhotoUrl, caption: newAlbumPhotoCaption }],
+                    }));
+                    setNewAlbumPhotoUrl("");
+                    setNewAlbumPhotoCaption("");
+                  }}
+                >
+                  <Plus size={14} /> Add Photo to List
+                </button>
+              </div>
+              {albumForm.photos.length > 0 && (
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                  {albumForm.photos.map((ph, i) => (
+                    <span key={i} className="badge badge--muted">
+                      Photo #{i + 1} {ph.caption ? `(${ph.caption})` : ""}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}>
+              <Plus size={14} /> Save Album
+            </button>
+          </form>
+
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead><tr><th>Album</th><th>Category</th><th>Photos</th><th>Action</th></tr></thead>
+              <tbody>
+                {albums.map((a) => (
+                  <tr key={a.id}>
+                    <td><strong>{a.title}</strong></td>
+                    <td>{a.category} · {a.album_date}</td>
+                    <td>{(a.photos || []).length}</td>
+                    <td><button type="button" className="btn btn--ghost btn--sm" onClick={() => deleteResource("gallery", a.id)}><Trash2 size={14} /></button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {/* POSITIONS TAB */}
+      {tab === "positions" && ["admin", "hr"].includes(userRole) && (
         <>
           <form
             className="card card--accent-top"
@@ -346,6 +750,7 @@ export default function CmsManager({
         </>
       )}
 
+      {/* DEPARTMENTS TAB */}
       {tab === "departments" && userRole === "admin" && (
         <>
           <form
@@ -383,6 +788,7 @@ export default function CmsManager({
         </>
       )}
 
+      {/* SITE SETTINGS TAB */}
       {tab === "site" && userRole === "admin" && (
         <form
           className="card card--accent-top"

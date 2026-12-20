@@ -1333,35 +1333,47 @@ button, input, select, textarea { font-family: inherit; }
 
 /* ---- PORTAL / WORKSPACE SHELL ---- */
 .portal-shell {
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
   background: var(--bg);
-}
-@media (max-width: 960px) {
-  .portal-shell { grid-template-columns: 1fr; }
 }
 
 .portal-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
   border-right: 1px solid var(--border);
   background: var(--bg-alt);
-  padding: 1.25rem 1rem;
+  padding: 1.15rem 0.9rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
+}
+
+.portal-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
 .portal-nav-btn {
   width: 100%;
+  min-height: 40px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.62rem 0.85rem;
+  padding: 0.58rem 0.85rem;
   border-radius: 0.7rem;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 500;
   cursor: pointer;
   text-align: left;
@@ -1375,12 +1387,49 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .portal-main {
-  padding: clamp(1.25rem, 2.5vw, 2.25rem);
-  overflow-x: auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: clamp(1rem, 2.2vw, 2rem);
+  overflow-x: hidden;
+}
+
+.portal-main .card,
+.portal-main .grid-2 > *,
+.portal-main .grid-3 > *,
+.portal-main .grid-4 > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.portal-main .grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+.portal-main .grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.portal-main .grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+
+@media (max-width: 960px) {
+  .portal-shell { grid-template-columns: 1fr; }
+  .portal-sidebar {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .portal-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .portal-nav-btn { width: auto; }
 }
 
 .table-wrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);

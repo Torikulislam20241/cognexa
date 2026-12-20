@@ -6,6 +6,11 @@ import { useData } from "../context/DataContext";
 
 const GROUP_ORDER = [
   "Principal Investigator",
+  "Fellow Members",
+  "Senior Members",
+  "General Members",
+  "Associate Members",
+  "Training Members",
   "Management & Operations",
   "Investigators & Lab Leads",
   "Research Associates",

@@ -253,7 +253,7 @@ export default function PortalPage() {
           </small>
         </div>
 
-        <nav style={{ display: "grid", gap: "0.3rem", flex: 1 }}>
+        <nav className="portal-nav">
           {cfg.tabs.map((t) => {
             const IconCmp = t.icon;
             return (

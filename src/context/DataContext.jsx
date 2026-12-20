@@ -54,12 +54,12 @@ export function DataProvider({ children }) {
     positions: [],
     albums: [],
     stats: {
-      totalPublications: 9,
-      totalCitations: 164,
-      totalResearchers: 16,
-      totalDepartments: 8,
-      openPositions: 4,
-      yearsActive: 4,
+      totalPublications: 3,
+      totalCitations: 35,
+      totalResearchers: 32,
+      totalDepartments: 7,
+      openPositions: 1,
+      yearsActive: 1,
       latestYear: 2026,
     },
   });

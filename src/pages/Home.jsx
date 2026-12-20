@@ -39,7 +39,7 @@ export default function Home() {
   const activeSlide = slides[slideIdx % slides.length];
   const [activeStory, setActiveStory] = useState(null);
 
-  const pi = members.find((m) => m.slug === "dr-rahman-pi") || members[0];
+  const pi = members.find((m) => m.slug === "ishtiak-al-mamoon") || members.find((m) => m.slug === "golam-moula") || members[0];
   const topCited = [...publications].sort((a, b) => (b.citations || 0) - (a.citations || 0)).slice(0, 3);
   const latestNews = newsEvents.slice(0, 3);
   const heroPills = site.heroPills || [];
@@ -51,6 +51,22 @@ export default function Home() {
     <>
       {/* 1 — HERO (7:5 Split + Orbital Emblem + 4 KPI Strip + Marquee Ticker) */}
       <section className="hero-wrap">
+        {activeSlide.image && (
+          <img
+            src={activeSlide.image}
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              opacity: 0.14,
+              pointerEvents: "none",
+            }}
+          />
+        )}
         <ConstellationCanvas />
 
         <div className="site-container intro-grid">
@@ -411,9 +427,17 @@ export default function Home() {
             </p>
 
             <div className="avatar-cluster">
-              {members.slice(0, 14).map((m) => (
+              {members.filter((m) => !m.is_advisor).slice(0, 14).map((m) => (
                 <Link key={m.slug} to={`/team/${m.slug}`} className="avatar-chip" title={m.name}>
-                  {m.name.split(" ").filter((w) => !w.endsWith(".")).slice(0, 2).map((w) => w[0]).join("")}
+                  {m.photo_url && !m.photo_url.includes("placeholder") ? (
+                    <img
+                      src={m.photo_url}
+                      alt={m.name}
+                      onError={(e) => { e.currentTarget.style.display = "none"; }}
+                    />
+                  ) : (
+                    m.name.split(" ").filter((w) => !w.endsWith(".")).slice(0, 2).map((w) => w[0]).join("")
+                  )}
                 </Link>
               ))}
             </div>
