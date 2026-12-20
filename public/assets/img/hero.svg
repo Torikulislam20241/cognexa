@@ -1,29 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Abstract research background">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-label="Cognexa neural architecture visual">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0a5a4e"/>
-      <stop offset="1" stop-color="#0e7c6b"/>
+      <stop offset="0" stop-color="#071214"/>
+      <stop offset="0.5" stop-color="#0c2426"/>
+      <stop offset="1" stop-color="#071819"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.7" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#0f8f7b"/>
-      <stop offset="1" stop-color="#0a5a4e" stop-opacity="0"/>
+    <radialGradient id="glow1" cx="30%" cy="35%" r="55%">
+      <stop offset="0" stop-color="#14b8a6" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="78%" cy="65%" r="50%">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="1600" height="900" fill="url(#bg)"/>
-  <rect width="1600" height="900" fill="url(#glow)"/>
-  <!-- decorative network -->
-  <g stroke="#f2a541" stroke-opacity="0.35" stroke-width="1.5">
-    <path d="M120 700 L360 520 L620 640 L880 420 L1160 560 L1420 340"/>
-    <path d="M200 200 L420 360 L700 260 L980 440 L1240 300 L1500 500"/>
+  <rect width="1200" height="640" fill="url(#bg)"/>
+  <rect width="1200" height="640" fill="url(#glow1)"/>
+  <rect width="1200" height="640" fill="url(#glow2)"/>
+  <g stroke="#14b8a6" stroke-opacity="0.18" fill="none" stroke-width="1.2">
+    <circle cx="600" cy="320" r="110"/>
+    <circle cx="600" cy="320" r="185" stroke-dasharray="6 8"/>
+    <circle cx="600" cy="320" r="265"/>
+    <path d="M140 180 L360 240 L600 135 L860 210 L1050 150"/>
+    <path d="M140 450 L380 390 L600 505 L850 420 L1070 480"/>
+    <path d="M360 240 L380 390 M600 135 L600 505 M860 210 L850 420 M360 240 L600 320 L860 210 M380 390 L600 320 L850 420"/>
   </g>
-  <g fill="#f2a541" fill-opacity="0.6">
-    <circle cx="360" cy="520" r="6"/><circle cx="620" cy="640" r="5"/>
-    <circle cx="880" cy="420" r="7"/><circle cx="1160" cy="560" r="5"/>
-    <circle cx="420" cy="360" r="6"/><circle cx="700" cy="260" r="5"/>
-    <circle cx="980" cy="440" r="7"/><circle cx="1240" cy="300" r="6"/>
-  </g>
-  <g fill="#ffffff" fill-opacity="0.25">
-    <circle cx="120" cy="700" r="5"/><circle cx="1420" cy="340" r="6"/>
-    <circle cx="200" cy="200" r="5"/><circle cx="1500" cy="500" r="6"/>
+  <g fill="#2dd4bf">
+    <circle cx="140" cy="180" r="5"/>
+    <circle cx="360" cy="240" r="6"/>
+    <circle cx="600" cy="135" r="6"/>
+    <circle cx="860" cy="210" r="6"/>
+    <circle cx="1050" cy="150" r="5"/>
+    <circle cx="140" cy="450" r="5"/>
+    <circle cx="380" cy="390" r="6"/>
+    <circle cx="600" cy="505" r="6"/>
+    <circle cx="850" cy="420" r="6"/>
+    <circle cx="1070" cy="480" r="5"/>
+    <circle cx="600" cy="320" r="12" fill="#10b981"/>
   </g>
 </svg>

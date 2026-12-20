@@ -1,11 +1,8 @@
 import { useEffect } from "react";
-import { site } from "../data/site";
 
-// Sets a unique <title> and meta description per page (client-side SEO).
-// Pattern: "Page Name | Cognexa AI Research Lab".
 export default function usePageMeta(title, description) {
   useEffect(() => {
-    document.title = title ? `${title} | ${site.fullName}` : site.fullName;
+    document.title = title ? `${title} | Cognexa AI Research & Innovation Lab` : "Cognexa — AI Research & Innovation Lab";
 
     if (description) {
       let tag = document.querySelector('meta[name="description"]');

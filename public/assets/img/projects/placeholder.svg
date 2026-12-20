@@ -1,16 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Project image placeholder">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Cognexa research preview">
   <defs>
-    <linearGradient id="p" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141b2e"/>
-      <stop offset="1" stop-color="#0e1524"/>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1719"/>
+      <stop offset="1" stop-color="#112b2d"/>
+    </linearGradient>
+    <linearGradient id="pline" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#10b981"/>
     </linearGradient>
   </defs>
-  <rect width="800" height="600" fill="url(#p)"/>
-  <g stroke="#3b82f6" stroke-opacity="0.4" stroke-width="2" fill="none">
-    <path d="M120 460 L280 320 L440 400 L600 240 L720 320"/>
+  <rect width="800" height="520" fill="url(#pbg)"/>
+  <g stroke="#14b8a6" stroke-opacity="0.16" stroke-width="1">
+    <path d="M0 130 H800 M0 260 H800 M0 390 H800 M200 0 V520 M400 0 V520 M600 0 V520"/>
   </g>
-  <g fill="#3b82f6" fill-opacity="0.55">
-    <circle cx="280" cy="320" r="6"/><circle cx="440" cy="400" r="5"/><circle cx="600" cy="240" r="7"/>
+  <path d="M80 390 C180 370, 220 220, 340 245 C440 265, 490 125, 610 155 C675 172, 710 120, 740 105" fill="none" stroke="url(#pline)" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#2dd4bf">
+    <circle cx="340" cy="245" r="7"/>
+    <circle cx="610" cy="155" r="7"/>
+    <circle cx="740" cy="105" r="8" fill="#10b981"/>
   </g>
-  <text x="400" y="320" text-anchor="middle" font-family="Poppins, sans-serif" font-size="26" fill="#6b7480">Project image</text>
+  <rect x="64" y="64" width="160" height="10" rx="5" fill="#14b8a6" fill-opacity="0.35"/>
+  <rect x="64" y="88" width="110" height="8" rx="4" fill="#98b0ac" fill-opacity="0.25"/>
 </svg>
