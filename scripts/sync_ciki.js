@@ -120,6 +120,7 @@ async function main() {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true)
        ON CONFLICT (email) DO UPDATE SET
          full_name = EXCLUDED.full_name,
+         role = EXCLUDED.role,
          member_slug = EXCLUDED.member_slug,
          department_slug = EXCLUDED.department_slug,
          wing_name = EXCLUDED.wing_name,
