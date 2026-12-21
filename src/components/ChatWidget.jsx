@@ -3,9 +3,9 @@ import { ArrowLeft, Bot, ExternalLink, MessageCircle, Send, X } from "lucide-rea
 import { useData } from "../context/DataContext";
 
 const QUICK_PROMPTS = [
-  "What research does CIKI Lab do?",
-  "How can I join CIKI Lab?",
-  "Who leads CIKI Lab?",
+  "What research does Cognexa do?",
+  "How can I join Cognexa?",
+  "Who leads Cognexa?",
   "Latest news & publications",
   "How do I contact you?",
 ];
@@ -19,7 +19,7 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState([
     {
       from: "bot",
-      text: "Welcome to CIKI Lab! Ask about our research areas, open positions, leadership, or portal access.",
+      text: "Welcome to Cognexa! Ask about our research departments, open positions, leadership, or portal access.",
     },
   ]);
 
@@ -38,12 +38,12 @@ export default function ChatWidget() {
       const data = await res.json();
       setMessages((prev) => [
         ...prev,
-        { from: "bot", text: data?.reply || "Please check our Contact page or email info@cikilab.org." },
+        { from: "bot", text: data?.reply || "Please check our Contact page or email info@cognexa.org." },
       ]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { from: "bot", text: "Unable to reach assistant right now. Email us at info@cikilab.org." },
+        { from: "bot", text: "Unable to reach assistant right now. Email us at info@cognexa.org." },
       ]);
     } finally {
       setLoading(false);
@@ -53,7 +53,7 @@ export default function ChatWidget() {
   return (
     <>
       {open && (
-        <div className="chat-panel" role="dialog" aria-label="CIKI Lab Assistant">
+        <div className="chat-panel" role="dialog" aria-label="Cognexa Assistant">
           <div className="chat-panel__head">
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               {mode === "ai" && (
@@ -68,7 +68,7 @@ export default function ChatWidget() {
               )}
               <div>
                 <div style={{ fontWeight: 700, fontSize: "0.94rem" }}>
-                  {mode === "ai" ? "CIKI Lab Assistant" : "We are here to help"}
+                  {mode === "ai" ? "Cognexa AI Assistant" : "We are here to help"}
                 </div>
                 <div style={{ fontSize: "0.72rem", opacity: 0.85 }}>
                   Research Lab Concierge
@@ -111,7 +111,7 @@ export default function ChatWidget() {
               >
                 <div>
                   <strong style={{ display: "block", fontSize: "0.92rem" }}>Messenger</strong>
-                  <small className="muted">Message CIKI Lab on Facebook Messenger</small>
+                  <small className="muted">Message Cognexa on Facebook Messenger</small>
                 </div>
                 <ExternalLink size={16} color="var(--primary)" />
               </a>

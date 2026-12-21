@@ -4,13 +4,12 @@ import { ArrowLeft, Eye, EyeOff, Lock, Mail, Moon, ShieldCheck, Sun } from "luci
 import usePageMeta from "../hooks/usePageMeta";
 import { useData } from "../context/DataContext";
 import { useTheme } from "../hooks/useTheme";
-import BrandLogo from "../components/BrandLogo";
 
 export default function LoginPage() {
   const { user, login, site } = useData();
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
-  usePageMeta("Sign In", `Workspace sign in — ${site.fullName || "CIKI Lab"}`);
+  usePageMeta("Sign in", `Workspace sign in — ${site.name || "Cognexa"}`);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,51 +38,41 @@ export default function LoginPage() {
   return (
     <div className="erp-login-page">
       <div style={{ position: "fixed", top: "1.25rem", right: "1.25rem", display: "flex", gap: "0.6rem", zIndex: 20 }}>
-        <button
-          type="button"
-          className="icon-pill"
-          onClick={toggle}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        >
+        <button type="button" className="icon-pill" onClick={toggle} aria-label="Toggle theme">
           {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
         </button>
       </div>
 
       <div className="erp-login-grid">
-        {/* Left Column: Official CIKI Lab Brand Identity */}
-        <div
-          className="erp-login-visual"
-          style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}
-        >
-          <div style={{ marginBottom: "1.5rem" }}>
-            <BrandLogo variant="auto" height={52} showLabel={false} />
+        {/* Left Column: Orbital Cognexa Seal (matches erp.airil.org/login) */}
+        <div className="erp-login-visual" style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+          <div className="orbit-stage" style={{ width: 350 }}>
+            <div className="orbit-ring orbit-ring--1" />
+            <div className="orbit-ring orbit-ring--2" />
+            <div className="orbit-ring orbit-ring--3" />
+            <div className="orbit-core" style={{ width: 148, height: 148 }}>
+              <img src="/brand/ciki-monogram.png" alt="CIKI Seal" width="96" height="96" style={{ borderRadius: "50%" }} />
+            </div>
           </div>
-          <span className="badge">
-            <ShieldCheck size={14} /> CIKI Lab Member Portal
+          <span className="badge" style={{ marginTop: "1.25rem" }}>
+            <ShieldCheck size={14} /> Cognexa Lab Workspace
           </span>
-          <h2 style={{ fontSize: "clamp(1.55rem, 2.5vw, 2.05rem)", marginTop: "1rem", marginBottom: "0.6rem" }}>
-            Role-Based Research Workspace
-          </h2>
-          <p className="muted" style={{ maxWidth: "42ch", fontSize: "0.95rem", lineHeight: 1.65, margin: 0 }}>
-            Role-based research workspace for Principal Investigators, HR &amp; Operations, Lab Leads, Researchers, and Trainees.
+          <p className="muted" style={{ maxWidth: "36ch", fontSize: "0.9rem", marginTop: "0.65rem" }}>
+            Role-based portal for Principal Investigators, HR &amp; Operations, Lab Leads, Researchers, and Trainees.
           </p>
         </div>
 
         {/* Right Column: Elevated Sign-In Card */}
         <div>
           <Link to="/" className="btn--link" style={{ marginBottom: "1rem" }}>
-            <ArrowLeft size={15} /> Back to {site.name || "CIKI Lab"} website
+            <ArrowLeft size={15} /> Back to {site.name || "Cognexa"} website
           </Link>
 
           <div className="erp-login-card">
-            <div className="erp-login-card__brand-mobile">
-              <BrandLogo variant="auto" height={38} showLabel={false} />
-            </div>
-
-            <div style={{ marginBottom: "1.5rem" }}>
+            <div style={{ marginBottom: "1.6rem" }}>
               <h1 style={{ fontSize: "1.75rem", marginBottom: "0.35rem" }}>Sign in to your account</h1>
               <p className="muted" style={{ margin: 0, fontSize: "0.92rem" }}>
-                Enter your credentials to access your {site.name || "CIKI Lab"} workspace
+                Enter your credentials to access your workspace
               </p>
             </div>
 
@@ -101,7 +90,7 @@ export default function LoginPage() {
                     autoComplete="email"
                     className="input"
                     style={{ paddingLeft: "2.45rem" }}
-                    placeholder="you@cikilab.org"
+                    placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -161,7 +150,7 @@ export default function LoginPage() {
             </form>
 
             <p className="muted" style={{ textAlign: "center", fontSize: "0.84rem", marginTop: "1.35rem", marginBottom: 0 }}>
-              Need an account? Contact your {site.name || "CIKI Lab"} administrator.
+              Need an account? Contact your Cognexa administrator.
             </p>
           </div>
         </div>

@@ -127,7 +127,7 @@ export function MessagesPage() {
                 </div>
                 <div className="split-5-7__right">
                   <span className="eyebrow">{msg.roleLabel}</span>
-                  <h2 style={{ fontSize: "1.85rem", marginBottom: "0.3rem" }}>{person?.name || "CIKI Lab Leadership"}</h2>
+                  <h2 style={{ fontSize: "1.85rem", marginBottom: "0.3rem" }}>{person?.name || "Cognexa Leadership"}</h2>
                   <p className="muted" style={{ color: "var(--primary)", fontWeight: 600 }}>
                     {person?.role_title} · {person?.affiliation}
                   </p>
@@ -253,7 +253,7 @@ export function EthicsCommitteePage() {
   const { site, members } = useData();
   const committee = members.filter((m) => m.is_ethics_member);
   const ethics = site.ethicsStatement || {};
-  usePageMeta("Research Ethics Committee", "CIKI Lab Research Ethics Approval Committee (CREAC).");
+  usePageMeta("Research Ethics Committee", `Cognexa Research Ethics Approval Committee (CREAC).`);
 
   return (
     <>

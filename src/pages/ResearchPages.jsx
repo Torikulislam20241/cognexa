@@ -7,7 +7,7 @@ import DynamicIcon from "../components/DynamicIcon";
 
 export function ResearchOverviewPage() {
   const { departments, publications } = useData();
-  usePageMeta("Research & Innovation", "Explore CIKI Lab research areas and latest publications.");
+  usePageMeta("Research & Innovation", "Explore Cognexa research departments and latest publications.");
   const [tab, setTab] = useState("areas"); // 'areas' | 'latest'
   const [queryText, setQueryText] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -167,7 +167,7 @@ export function ResearchOverviewPage() {
 export function DepartmentsDirectoryPage() {
   const { departments, members, publications } = useData();
   const [search, setSearch] = useState("");
-  usePageMeta("Research Areas", "Search all research areas at CIKI Lab.");
+  usePageMeta("Research Departments", "Search all research departments at Cognexa.");
 
   const filtered = departments.filter((d) => {
     const q = search.trim().toLowerCase();
@@ -240,7 +240,7 @@ export function DepartmentDetailPage() {
     ? "research"
     : "overview";
 
-  usePageMeta(dept?.name || "Research Area", dept?.short_desc || "CIKI Lab research area.");
+  usePageMeta(dept?.name || "Department", dept?.short_desc || "Cognexa research department.");
 
   if (!dept) {
     return (

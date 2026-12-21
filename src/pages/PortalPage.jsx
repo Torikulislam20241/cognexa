@@ -92,7 +92,7 @@ export default function PortalPage() {
   const navigate = useNavigate();
 
   const cfg = ROLE_CONFIG[user?.role] || ROLE_CONFIG.researcher;
-  usePageMeta(cfg.title, "CIKI Lab Role-Based Workspace");
+  usePageMeta(cfg.title, "Cognexa Role-Based Workspace");
 
   const [activeTab, setActiveTab] = useState("overview");
   const [notice, setNotice] = useState(null);
@@ -173,7 +173,7 @@ export default function PortalPage() {
   if (authLoading || !user) {
     return (
       <div style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}>
-        <p className="muted">Loading CIKI Lab Workspace...</p>
+        <p className="muted">Loading Cognexa Workspace...</p>
       </div>
     );
   }
@@ -236,9 +236,9 @@ export default function PortalPage() {
       {/* Sidebar */}
       <aside className="portal-sidebar">
         <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", paddingBottom: "0.9rem", borderBottom: "1px solid var(--border)" }}>
-          <img src="/brand/ciki-monogram.png" alt="CIKI Lab" width="34" height="34" style={{ borderRadius: "0.45rem" }} />
+          <img src="/brand/ciki-monogram.png" alt="CIKI" width="34" height="34" style={{ borderRadius: "0.45rem" }} />
           <div>
-            <strong style={{ display: "block", fontSize: "1rem" }}>{site.name || "CIKI Lab"} Portal</strong>
+            <strong style={{ display: "block", fontSize: "1rem" }}>{site.name || "Cognexa"} Portal</strong>
             <span className={cfg.badgeClass} style={{ fontSize: "0.66rem", padding: "0.14rem 0.5rem" }}>
               {user.roleMeta?.shortLabel || user.role}
             </span>
@@ -365,7 +365,7 @@ export default function PortalPage() {
                 <h2 style={{ fontSize: "1.3rem", marginBottom: "0.9rem" }}>Complete Your First 30-Day Milestones</h2>
                 <div style={{ display: "grid", gap: "0.65rem" }}>
                   {[
-                    { key: "policy", label: "Read CIKI Lab Scientific Integrity & Authorship Policies" },
+                    { key: "policy", label: "Read Cognexa Scientific Integrity & Authorship Policies" },
                     { key: "ethics", label: "Review CREAC Clinical & Data Anonymization Protocol" },
                     { key: "env", label: "Set up Python, PyTorch, and Git reproducibility environment" },
                     { key: "paper", label: "Submit first baseline paper summary in Training Logs" },

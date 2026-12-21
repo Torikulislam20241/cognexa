@@ -5,11 +5,11 @@ const SYNC_CHANNEL = "cognexa_live_sync";
 const SYNC_KEY = "cognexa_last_sync";
 
 const FALLBACK_SITE = {
-  name: "CIKI Lab",
-  fullName: "CIKI Lab — Center for Intelligence, Knowledge and Innovation",
-  short: "Center for Intelligence, Knowledge and Innovation",
+  name: "Cognexa",
+  fullName: "Cognexa — Centre for Intelligence, Knowledge and Innovation (CIKI)",
+  short: "Centre for Intelligence, Knowledge and Innovation",
   established: "2023",
-  locationBadge: "Center for Intelligence, Knowledge and Innovation · Dhaka, Bangladesh",
+  locationBadge: "Centre for Intelligence, Knowledge and Innovation · Dhaka, Bangladesh",
   tagline: "Exploring the possibilities of intelligent computing—from understanding data to building a more sustainable future.",
   motto: "Curiosity drives us. Discovery connects us.",
   email: "info@cikilab.org",
@@ -19,34 +19,6 @@ const FALLBACK_SITE = {
   mapEmbed: "https://www.google.com/maps?q=Niketan+Gulshan+1+Dhaka+1212&output=embed",
   messengerUrl: "https://www.facebook.com/share/1FxkmjwuSK/",
   whatsappUrl: "https://wa.me/8801332828660",
-  membershipPdfUrl: "/brand/ciki-membership-structure.pdf",
-  membershipGrades: [
-    {
-      grade: "CIKI Fellow",
-      eligibility: "At least one published article in a Web of Science Core Collection journal ranked Q1 in JCR or a Scopus-indexed journal ranked Q1 by CiteScore. Applicants must also demonstrate research leadership.",
-      routeBadge: "WoS Q1 (JCR) or Scopus Q1 (CiteScore) + Leadership",
-    },
-    {
-      grade: "Senior Researcher",
-      eligibility: "At least one published article in a Web of Science Core Collection journal ranked Q2 or Q3 in JCR or a Scopus-indexed journal ranked Q2 or Q3 by CiteScore.",
-      routeBadge: "WoS Q2/Q3 (JCR) or Scopus Q2/Q3 (CiteScore)",
-    },
-    {
-      grade: "Researcher",
-      eligibility: "At least one published article in a Scopus-indexed journal with a CiteScore quartile of Q4 or higher.",
-      routeBadge: "Scopus Q4+ Journal (CiteScore)",
-    },
-    {
-      grade: "Associate Researcher",
-      eligibility: "At least one published conference paper with its own Scopus record.",
-      routeBadge: "Scopus-Indexed Conference Paper",
-    },
-    {
-      grade: "Research Trainee",
-      eligibility: "Intermediate Python skills and active participation in a supervised project while learning research methods and contributing to assigned work.",
-      routeBadge: "Supervised Project + Intermediate Python",
-    },
-  ],
   socials: [],
   heroSlides: [
     {

@@ -33,9 +33,6 @@ const STATEMENTS = [
     wing_name TEXT DEFAULT '',
     wing_role TEXT DEFAULT '',
     is_advisor BOOLEAN NOT NULL DEFAULT false,
-    is_executive BOOLEAN NOT NULL DEFAULT false,
-    is_academic_fellow BOOLEAN NOT NULL DEFAULT false,
-    academic_appointment TEXT DEFAULT '',
     is_ethics_member BOOLEAN NOT NULL DEFAULT false,
     ethics_role TEXT DEFAULT '',
     is_hr_member BOOLEAN NOT NULL DEFAULT false,
@@ -109,9 +106,6 @@ const STATEMENTS = [
     location TEXT DEFAULT 'Dhaka / Hybrid',
     department_slug TEXT DEFAULT '',
     status TEXT NOT NULL DEFAULT 'Open',
-    opening_date TEXT DEFAULT '',
-    deadline TEXT DEFAULT '',
-    work_arrangement TEXT DEFAULT '',
     summary TEXT DEFAULT '',
     responsibilities JSONB NOT NULL DEFAULT '[]'::jsonb,
     eligibility JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -208,13 +202,7 @@ const STATEMENTS = [
     author_id INT,
     author_name TEXT DEFAULT 'Cognexa Leadership',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-  )`,
-  `ALTER TABLE team_members ADD COLUMN IF NOT EXISTS is_executive BOOLEAN NOT NULL DEFAULT false`,
-  `ALTER TABLE team_members ADD COLUMN IF NOT EXISTS is_academic_fellow BOOLEAN NOT NULL DEFAULT false`,
-  `ALTER TABLE team_members ADD COLUMN IF NOT EXISTS academic_appointment TEXT DEFAULT ''`,
-  `ALTER TABLE positions ADD COLUMN IF NOT EXISTS opening_date TEXT DEFAULT ''`,
-  `ALTER TABLE positions ADD COLUMN IF NOT EXISTS deadline TEXT DEFAULT ''`,
-  `ALTER TABLE positions ADD COLUMN IF NOT EXISTS work_arrangement TEXT DEFAULT ''`,
+  )`
 ];
 
 export async function applySchema() {
