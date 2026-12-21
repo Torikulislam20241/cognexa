@@ -63,7 +63,7 @@ export default function AccountsManager({
       wing_name: prefill.wing_name || "",
       membership_tier: "General Member",
       role_title: prefill.position_title || "Research Member",
-      affiliation: prefill.university || "Cognexa AI Research & Innovation Lab",
+      affiliation: prefill.university || "CIKI Lab — Center for Intelligence, Knowledge and Innovation",
       application_id: prefill.application_id || null,
     });
   }
@@ -91,7 +91,7 @@ export default function AccountsManager({
         wing_name: "",
         membership_tier: "General Member",
         role_title: "Research Member",
-        affiliation: "Cognexa AI Research & Innovation Lab",
+        affiliation: "CIKI Lab — Center for Intelligence, Knowledge and Innovation",
         application_id: null,
       });
       await onRefresh();

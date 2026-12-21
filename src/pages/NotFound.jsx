@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import usePageMeta from "../hooks/usePageMeta";
 
 export default function NotFound() {
-  usePageMeta("404 Not Found", "The requested page does not exist on Cognexa.");
+  usePageMeta("404 Not Found", "The requested page does not exist on CIKI Lab.");
 
   return (
     <section className="band">
@@ -14,7 +14,7 @@ export default function NotFound() {
           The page you are looking for may have moved or does not exist.
         </p>
         <Link to="/" className="btn btn--primary">
-          <ArrowLeft size={16} /> Return to Cognexa Home
+          <ArrowLeft size={16} /> Return to CIKI Lab Home
         </Link>
       </div>
     </section>

@@ -9,7 +9,7 @@ export function NewsPage() {
   const [cat, setCat] = useState("All");
   const [search, setSearch] = useState("");
   const [active, setActive] = useState(null);
-  usePageMeta("Newsroom", "Latest announcements, publications, conferences, and achievements from Cognexa.");
+  usePageMeta("Newsroom", "Latest announcements, publications, conferences, and achievements from CIKI Lab.");
 
   const categories = ["All", "Conference", "Workshop", "Publication", "Achievement"];
   const filtered = useMemo(() => {
@@ -91,7 +91,7 @@ export function EventsPage() {
   const { newsEvents } = useData();
   const events = newsEvents.filter((n) => n.kind === "event" || ["Conference", "Workshop"].includes(n.category));
   const [active, setActive] = useState(null);
-  usePageMeta("Events & Workshops", "Symposiums, seminars, and hands-on research workshops hosted by Cognexa.");
+  usePageMeta("Events & Workshops", "Symposiums, seminars, and hands-on research workshops hosted by CIKI Lab.");
 
   return (
     <>
@@ -150,7 +150,7 @@ export function GalleryPage() {
   const { albums } = useData();
   const [search, setSearch] = useState("");
   const [activeAlbum, setActiveAlbum] = useState(null);
-  usePageMeta("Photo Gallery", "Visual archive of Cognexa symposiums, prototyping labs, and fieldwork.");
+  usePageMeta("Photo Gallery", "Visual archive of CIKI Lab symposiums, prototyping labs, and fieldwork.");
 
   const filtered = albums.filter((a) => {
     const q = search.trim().toLowerCase();

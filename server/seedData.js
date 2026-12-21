@@ -2,11 +2,11 @@ export const SEED_PASSWORD_DEFAULT = process.env.SEED_DEFAULT_PASSWORD || "Cogne
 
 export const seedSiteSettings = {
   site: {
-    name: "Cognexa",
-    fullName: "Cognexa — Centre for Intelligence, Knowledge and Innovation (CIKI)",
-    short: "Centre for Intelligence, Knowledge and Innovation",
+    name: "CIKI Lab",
+    fullName: "CIKI Lab — Center for Intelligence, Knowledge and Innovation",
+    short: "Center for Intelligence, Knowledge and Innovation",
     established: "2023",
-    locationBadge: "Centre for Intelligence, Knowledge and Innovation · Dhaka, Bangladesh",
+    locationBadge: "Center for Intelligence, Knowledge and Innovation · Dhaka, Bangladesh",
     tagline: "Exploring the possibilities of intelligent computing—from understanding data to building a more sustainable future.",
     motto: "Curiosity drives us. Discovery connects us.",
     email: "info@cikilab.org",
@@ -18,7 +18,35 @@ export const seedSiteSettings = {
     ],
     mapEmbed: "https://www.google.com/maps?q=Niketan+Gulshan+1+Dhaka+1212&output=embed",
     messengerUrl: "https://www.facebook.com/share/1FxkmjwuSK/",
-    whatsappUrl: "https://wa.me/8801332828660?text=Hello%20CIKI%20%2F%20Cognexa%20Lab%2C%20I%20would%20like%20to%20connect.",
+    whatsappUrl: "https://wa.me/8801332828660?text=Hello%20CIKI%20Lab%2C%20I%20would%20like%20to%20connect.",
+    membershipPdfUrl: "",
+    membershipGrades: [
+      {
+        grade: "CIKI Fellow",
+        eligibility: "At least one published article in a Web of Science Core Collection journal ranked Q1 in JCR, or a Scopus-indexed journal ranked Q1 by CiteScore. Demonstrated research leadership is also required.",
+        routeBadge: "WoS Q1 (JCR) or Scopus Q1 (CiteScore) + Leadership",
+      },
+      {
+        grade: "Senior Researcher",
+        eligibility: "At least one published article in a Web of Science Core Collection journal ranked Q2 or Q3 in JCR, or a Scopus-indexed journal ranked Q2 or Q3 by CiteScore.",
+        routeBadge: "WoS Q2/Q3 (JCR) or Scopus Q2/Q3 (CiteScore)",
+      },
+      {
+        grade: "Researcher",
+        eligibility: "At least one published article in a Scopus-indexed journal ranked Q4 or higher by CiteScore.",
+        routeBadge: "Scopus Q4+ Journal (CiteScore)",
+      },
+      {
+        grade: "Associate Researcher",
+        eligibility: "At least one published conference paper with its own Scopus record.",
+        routeBadge: "Scopus-Indexed Conference Paper",
+      },
+      {
+        grade: "Research Trainee",
+        eligibility: "Intermediate Python skills and active participation in a supervised project while learning research methods and contributing to assigned work.",
+        routeBadge: "Supervised Project + Intermediate Python",
+      },
+    ],
     socials: [
       { label: "Facebook", href: "https://www.facebook.com/share/1FxkmjwuSK/", icon: "facebook" },
       { label: "LinkedIn", href: "https://linkedin.com", icon: "linkedin" },
@@ -141,7 +169,7 @@ export const seedSiteSettings = {
         roleLabel: "Message From the Principal Advisor & Senior Investigator",
         memberSlug: "ishtiak-al-mamoon",
         paragraphs: [
-          "At Cognexa — Centre for Intelligence, Knowledge and Innovation (CIKI), our journey began with a conviction that curiosity grows through collaboration. Bringing together over 15 years of academic and industrial research experience, our goal is to empower emerging scholars to publish rigorous, high-impact work across medical imaging, sustainable transport, computer vision, and digital heritage.",
+          "At CIKI Lab — Center for Intelligence, Knowledge and Innovation, our journey began with a conviction that curiosity grows through collaboration. Bringing together over 15 years of academic and industrial research experience, our goal is to empower emerging scholars to publish rigorous, high-impact work across medical imaging, sustainable transport, computer vision, and digital heritage.",
           "With international advisors spanning Bangladesh, Malaysia, Pakistan, South Korea, the United States, and Japan, every researcher receives structured guidance rooted in scientific ethics and open reproducibility.",
         ],
       },
@@ -155,16 +183,16 @@ export const seedSiteSettings = {
     ],
     hrGuidance: {
       heading: "Human Resource & Community Onboarding",
-      intro: "Membership and portal credentials are managed centrally by authorized lab leadership to maintain research integrity and structured mentorship.",
+      intro: "Membership and portal credentials are managed centrally by authorized CIKI Lab leadership to maintain research integrity and structured mentorship.",
       points: [
         "Portal login accounts are provisioned strictly by Administrators after reviewing applications and assigning a member's Role, Email, and Password.",
-        "Community progression spans Training, Associate, General, Senior, and Fellow Member tiers.",
+        "Research membership progression follows our five published grades: CIKI Fellow, Senior Researcher, Researcher, Associate Researcher, and Research Trainee.",
         "Every applicant commits to research ethics, data protection, and transparent record-keeping.",
       ],
     },
     ethicsStatement: {
       heading: "Research Ethics & Governance Scope",
-      intro: "Our Research Ethics & Governance committee ensures responsible computing, medical dataset de-identification, and cultural heritage provenance verification across all 7 departments.",
+      intro: "CIKI Lab's Research Ethics & Governance review ensures responsible computing, medical dataset de-identification, and cultural heritage provenance verification across all 7 departments.",
       scopes: [
         "Clinical validation and patient anonymization across paired CT/MRI and healthcare studies.",
         "Authenticated provenance and permission verification for numismatic and archival datasets.",
@@ -191,16 +219,16 @@ export const seedSiteSettings = {
     ],
     recruitmentFaqs: [
       {
-        q: "How do I join as a General Member?",
-        a: "Complete the application form on the Recruitment page with your background, research interests, profile photo (max 300 KB), and CV/resume (PDF/DOCX up to 1 MB).",
+        q: "How do I apply to join CIKI Lab?",
+        a: "Select an Open position on Join CIKI Lab and submit the application form with your background, research interests, profile image (max 300 KB), and CV/resume (PDF/DOCX up to 1 MB).",
       },
       {
         q: "How do I receive my portal login credentials?",
-        a: "There is no public sign-up. Once your application is reviewed and approved, a Cognexa administrator creates your account, assigns your role, and provides your email and password.",
+        a: "There is no public sign-up. Once your application is reviewed and approved, a CIKI Lab administrator creates your account, assigns your role, and provides your email and password.",
       },
       {
-        q: "Is General Membership an employment offer?",
-        a: "No. General Members contribute to the community through research, learning, and collaboration. Project scope, schedule, and support are agreed with the lab before membership begins.",
+        q: "What is the difference between Open Positions and Membership Structure?",
+        a: "Membership Structure defines the academic eligibility criteria for each of our five grades (CIKI Fellow down to Research Trainee), while Open Positions determine which tracks are currently accepting applications.",
       },
     ],
     universitiesList: [
@@ -1242,7 +1270,10 @@ export const seedPositions = [
     location: "Niketan, Gulshan-1, Dhaka / Hybrid",
     department_slug: "artificial-intelligence",
     status: "Open",
-    summary: "CIKI welcomes applications from people interested in contributing to its research community. This general membership opportunity is open to applicants who are curious, collaborative, and ready to take part in relevant lab activities.",
+    opening_date: "",
+    deadline: "Rolling review",
+    work_arrangement: "Hybrid · Collaborative Research Track",
+    summary: "CIKI Lab welcomes applications from people interested in contributing to its research community. This general membership opportunity is open to applicants who are curious, collaborative, and ready to take part in relevant lab activities.",
     responsibilities: [
       "Participate in research or community activities agreed with the lab.",
       "Communicate progress and collaborate respectfully with other members.",
@@ -1252,7 +1283,7 @@ export const seedPositions = [
     eligibility: [
       "Applicants should describe their interests, relevant experience, and the areas in which they hope to contribute. The lab will review each application against current research and community needs.",
     ],
-    how_to_apply: "Complete the application form below with your background, interests, profile photo (max 300 KB), and CV (PDF or DOCX, up to 1 MB). General Members contribute through research, learning, and collaboration—this is a membership opportunity, not an employment offer.",
+    how_to_apply: "Complete the application form below with your background, interests, profile image (JPEG, PNG, or WebP · max 300 KB), and CV/resume (PDF or DOCX, up to 1 MB). General Members contribute through research, learning, and collaboration—this is a membership opportunity, not an employment offer.",
   },
 ];
 
