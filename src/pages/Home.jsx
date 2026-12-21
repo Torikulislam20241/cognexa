@@ -61,7 +61,9 @@ export default function Home() {
   const focusPills = site.heroPills?.length
     ? site.heroPills.slice(0, 4)
     : departments.slice(0, 4).map((d) => ({ label: d.name, slug: d.slug }));
-  const showcaseAvatars = members.filter((m) => m.photo_url).slice(0, 8);
+  const showcaseAvatars = members
+    .filter((m) => m.photo_url && !m.photo_url.includes("placeholder"))
+    .slice(0, 10);
 
   return (
     <>
@@ -95,7 +97,20 @@ export default function Home() {
             </div>
 
             <aside className="ciki-emblem-card" aria-label="Research focus tracks">
-              <BrandLogo variant="monogram" height={64} showLabel={false} />
+              <div
+                style={{
+                  width: 82,
+                  height: 82,
+                  borderRadius: "50%",
+                  background: "#f7f7f4",
+                  border: "1px solid rgba(47, 107, 99, 0.25)",
+                  display: "grid",
+                  placeItems: "center",
+                  boxShadow: "0 6px 16px rgba(31, 42, 46, 0.08)",
+                }}
+              >
+                <BrandLogo variant="monogram" height={54} showLabel={false} />
+              </div>
               <div>
                 <strong style={{ display: "block", fontSize: "1.02rem", marginBottom: "0.25rem" }}>
                   Core Research Tracks
