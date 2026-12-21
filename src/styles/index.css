@@ -1889,15 +1889,6 @@ textarea:focus-visible {
   .our-team-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .our-team-spotlight {
-    grid-template-columns: 1fr !important;
-  }
-  .our-team-spotlight__avatars {
-    border-left: none !important;
-    border-top: 1px solid var(--border-soft);
-    padding-left: 0 !important;
-    padding-top: 1rem;
-  }
 }
 
 @media (max-width: 560px) {

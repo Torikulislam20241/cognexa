@@ -75,7 +75,7 @@ export function TeamPage() {
   const location = useLocation();
   usePageMeta("Our Team", "Meet the Advisory Board, Executive Members, Academic Members, and Research Team at CIKI Lab.");
 
-  const [tab, setTab] = useState("all"); // 'all' | 'team' | 'advisors'
+  const [tab, setTab] = useState("team"); // 'team' | 'advisors'
   const [search, setSearch] = useState("");
   const [tierFilter, setTierFilter] = useState("ALL");
   const [deptFilter, setDeptFilter] = useState("ALL");
@@ -83,7 +83,7 @@ export function TeamPage() {
 
   useEffect(() => {
     if (["#executive-members", "#academic-members", "#research-team"].includes(location.hash)) {
-      setTab((prev) => (prev === "advisors" ? "all" : prev));
+      setTab("team");
     } else if (location.hash === "#advisory-board") {
       setTab("advisors");
     }
@@ -108,12 +108,11 @@ export function TeamPage() {
   }, [members, tab, search, tierFilter, deptFilter]);
 
   const grouped = useMemo(() => {
-    const order = tab === "all" ? ["Advisors", ...GROUP_ORDER.filter((g) => g !== "Advisors")] : GROUP_ORDER;
-    return order.map((g) => ({
-      title: g === "Advisors" ? "Advisory Board" : g,
+    return GROUP_ORDER.map((g) => ({
+      title: g,
       items: filtered.filter((m) => m.group_name === g),
     })).filter((g) => g.items.length > 0);
-  }, [filtered, tab]);
+  }, [filtered]);
 
   return (
     <>
@@ -122,31 +121,28 @@ export function TeamPage() {
           <span className="eyebrow">People &amp; Governance</span>
           <h1>Our Team &amp; Community Directory</h1>
           <p className="section-lead">
-            Explore our Advisory Board (including Principal Advisor Ishtiak Al Mamoon), Executive Members, Academic Members (Fellow, CIKI Lab), and Research Team across all active areas.
+            Explore our Advisory Board, Executive Members, Academic Members (Fellow, CIKI Lab), and Research Team across all active areas.
           </p>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", marginTop: "1.1rem" }}>
             <Link to="/advisory-panel" className="btn btn--ghost btn--sm">
               Advisory Board ({members.filter((m) => m.is_advisor).length})
             </Link>
-            <a href="#research-team" className="btn btn--ghost btn--sm" onClick={() => setTab("all")}>
-              Research Team ({members.filter((m) => !m.is_advisor).length})
-            </a>
-            <a href="#executive-members" className="btn btn--ghost btn--sm" onClick={() => setTab("all")}>
+            <a href="#executive-members" className="btn btn--ghost btn--sm" onClick={() => setTab("team")}>
               Executive Members ({executiveMembers.length})
             </a>
-            <a href="#academic-members" className="btn btn--ghost btn--sm" onClick={() => setTab("all")}>
+            <a href="#academic-members" className="btn btn--ghost btn--sm" onClick={() => setTab("team")}>
               Academic Members ({academicMembers.length})
+            </a>
+            <a href="#research-team" className="btn btn--ghost btn--sm" onClick={() => setTab("team")}>
+              Research Team ({members.filter((m) => !m.is_advisor).length})
             </a>
           </div>
 
           <div style={{ marginTop: "1.25rem" }}>
             <div className="tabs">
-              <button type="button" className={`tab-btn${tab === "all" ? " active" : ""}`} onClick={() => setTab("all")}>
-                All People ({members.length})
-              </button>
               <button type="button" className={`tab-btn${tab === "team" ? " active" : ""}`} onClick={() => setTab("team")}>
-                Research Team ({members.filter((m) => !m.is_advisor).length})
+                Team &amp; Fellows ({members.filter((m) => !m.is_advisor).length})
               </button>
               <button type="button" className={`tab-btn${tab === "advisors" ? " active" : ""}`} onClick={() => setTab("advisors")}>
                 Advisory Board ({members.filter((m) => m.is_advisor).length})
@@ -158,13 +154,65 @@ export function TeamPage() {
 
       <section className="band">
         <div className="site-container" style={{ display: "grid", gap: "2.75rem" }}>
-          {/* Primary Directory First: Advisory Board & Research Team so Ishtiak Al Mamoon & members are immediately visible */}
+          {tab === "team" && (
+            <>
+              {/* Executive Members */}
+              <div id="executive-members">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", borderBottom: "1px solid var(--border)", paddingBottom: "0.55rem" }}>
+                  <div>
+                    <span className="eyebrow">Lab Governance</span>
+                    <h2 style={{ fontSize: "1.45rem", margin: 0 }}>Executive Members</h2>
+                  </div>
+                  <span className="badge badge--muted">{executiveMembers.length}</span>
+                </div>
+                {executiveMembers.length > 0 ? (
+                  <div className="grid-3">
+                    {executiveMembers.map((m) => (
+                      <MemberCard key={`exec-${m.slug}`} member={m} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="ciki-empty-state">
+                    Executive Members profiles are awaiting formal public listing approval and will appear here once confirmed.{" "}
+                    <Link to="/administration">View Administrative Wings</Link> or <Link to="/about/message">Leadership Messages</Link>.
+                  </div>
+                )}
+              </div>
+
+              {/* Academic Members (University Faculty Fellows) */}
+              <div id="academic-members">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", borderBottom: "1px solid var(--border)", paddingBottom: "0.55rem" }}>
+                  <div>
+                    <span className="eyebrow">Faculty Fellows</span>
+                    <h2 style={{ fontSize: "1.45rem", margin: 0 }}>Academic Members</h2>
+                    <p className="muted" style={{ fontSize: "0.88rem", margin: "0.25rem 0 0" }}>
+                      University faculty appointed as <strong>Fellow, CIKI Lab</strong> contributing research leadership and mentorship.
+                    </p>
+                  </div>
+                  <span className="badge badge--muted">{academicMembers.length}</span>
+                </div>
+                {academicMembers.length > 0 ? (
+                  <div className="grid-3">
+                    {academicMembers.map((m) => (
+                      <MemberCard key={`acad-${m.slug}`} member={m} isAcademicCard />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="ciki-empty-state">
+                    Academic Members (Fellow, CIKI Lab) appointments are awaiting formal approval. Approved university faculty profiles, appointments, and research areas will be published here once finalized.
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Research Team Directory (with search & filters) */}
           <div id="research-team">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", borderBottom: "1px solid var(--border)", paddingBottom: "0.55rem" }}>
               <div>
-                <span className="eyebrow">{tab === "advisors" ? "Governance & Review" : "Active Contributors & Advisors"}</span>
+                <span className="eyebrow">{tab === "advisors" ? "Governance & Review" : "Active Contributors"}</span>
                 <h2 style={{ fontSize: "1.45rem", margin: 0 }}>
-                  {tab === "advisors" ? "Advisory Board" : tab === "team" ? "Research Team" : "Advisory Board & Research Team"}
+                  {tab === "advisors" ? "Advisory Board" : "Research Team"}
                 </h2>
               </div>
               <span className="badge badge--muted">{filtered.length}</span>
@@ -234,58 +282,6 @@ export function TeamPage() {
               </div>
             )}
           </div>
-
-          {tab !== "advisors" && (
-            <>
-              {/* Executive Members */}
-              <div id="executive-members">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", borderBottom: "1px solid var(--border)", paddingBottom: "0.55rem" }}>
-                  <div>
-                    <span className="eyebrow">Lab Governance</span>
-                    <h2 style={{ fontSize: "1.45rem", margin: 0 }}>Executive Members</h2>
-                  </div>
-                  <span className="badge badge--muted">{executiveMembers.length}</span>
-                </div>
-                {executiveMembers.length > 0 ? (
-                  <div className="grid-3">
-                    {executiveMembers.map((m) => (
-                      <MemberCard key={`exec-${m.slug}`} member={m} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="ciki-empty-state">
-                    Executive Members profiles are awaiting formal public listing approval and will appear here once confirmed.{" "}
-                    <Link to="/administration">View Administrative Wings</Link> or <Link to="/about/message">Leadership Messages</Link>.
-                  </div>
-                )}
-              </div>
-
-              {/* Academic Members (University Faculty Fellows) */}
-              <div id="academic-members">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", borderBottom: "1px solid var(--border)", paddingBottom: "0.55rem" }}>
-                  <div>
-                    <span className="eyebrow">Faculty Fellows</span>
-                    <h2 style={{ fontSize: "1.45rem", margin: 0 }}>Academic Members</h2>
-                    <p className="muted" style={{ fontSize: "0.88rem", margin: "0.25rem 0 0" }}>
-                      University faculty appointed as <strong>Fellow, CIKI Lab</strong> contributing research leadership and mentorship.
-                    </p>
-                  </div>
-                  <span className="badge badge--muted">{academicMembers.length}</span>
-                </div>
-                {academicMembers.length > 0 ? (
-                  <div className="grid-3">
-                    {academicMembers.map((m) => (
-                      <MemberCard key={`acad-${m.slug}`} member={m} isAcademicCard />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="ciki-empty-state">
-                    Academic Members (Fellow, CIKI Lab) appointments are awaiting formal approval. Approved university faculty profiles, appointments, and research areas will be published here once finalized.
-                  </div>
-                )}
-              </div>
-            </>
-          )}
         </div>
       </section>
     </>

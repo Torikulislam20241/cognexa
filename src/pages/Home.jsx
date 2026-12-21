@@ -58,8 +58,6 @@ export default function Home() {
   const latestNews = newsEvents.slice(0, 3);
   const ticker = site.tickerItems || [];
   const openPositionsCount = positions.filter((p) => p.status === "Open").length;
-  const pi = members.find((m) => m.slug === "ishtiak-al-mamoon") || members.find((m) => m.is_advisor) || members[0];
-  const showcaseMembers = members.filter((m) => !m.is_advisor).slice(0, 12);
 
   return (
     <>
@@ -280,67 +278,6 @@ export default function Home() {
               );
             })}
           </div>
-
-          {pi && (
-            <div
-              className="card card--accent-top our-team-spotlight"
-              style={{
-                marginTop: "1.5rem",
-                display: "grid",
-                gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 0.9fr)",
-                gap: "1.5rem",
-                alignItems: "center",
-              }}
-            >
-              <div style={{ display: "flex", gap: "1.25rem", alignItems: "center", flexWrap: "wrap" }}>
-                <img
-                  src={pi.photo_url || "/assets/img/team/placeholder.svg"}
-                  alt={pi.name}
-                  width="96"
-                  height="96"
-                  style={{ width: 96, height: 96, borderRadius: "1rem", objectFit: "cover", border: "2px solid var(--border)", flexShrink: 0 }}
-                  onError={(e) => { e.currentTarget.src = "/assets/img/team/placeholder.svg"; }}
-                />
-                <div style={{ flex: "1 1 260px" }}>
-                  <span className="eyebrow" style={{ marginBottom: "0.25rem" }}>Principal Advisor &amp; Senior Investigator</span>
-                  <h3 style={{ fontSize: "1.25rem", margin: "0 0 0.25rem" }}>
-                    <Link to={`/team/${pi.slug}`} style={{ color: "var(--text)" }}>{pi.name}</Link>
-                  </h3>
-                  <p style={{ color: "var(--primary)", fontWeight: 600, fontSize: "0.88rem", margin: "0 0 0.45rem" }}>
-                    {pi.role_title} · {pi.affiliation}
-                  </p>
-                  <p className="muted" style={{ fontSize: "0.88rem", lineHeight: 1.55, margin: "0 0 0.7rem" }}>
-                    {Array.isArray(pi.bio) && pi.bio[0] ? `${pi.bio[0].slice(0, 180)}...` : pi.quote}
-                  </p>
-                  <Link to={`/team/${pi.slug}`} className="btn--link" style={{ fontSize: "0.86rem" }}>
-                    View Profile <ArrowRight size={14} />
-                  </Link>
-                </div>
-              </div>
-
-              {showcaseMembers.length > 0 && (
-                <div className="our-team-spotlight__avatars" style={{ borderLeft: "1px solid var(--border-soft)", paddingLeft: "1.25rem" }}>
-                  <strong style={{ display: "block", fontSize: "0.9rem", marginBottom: "0.6rem" }}>
-                    Research &amp; Advisory Community ({members.length})
-                  </strong>
-                  <div className="avatar-cluster" style={{ marginBlock: "0 0.85rem", justifyContent: "flex-start" }}>
-                    {showcaseMembers.map((m) => (
-                      <Link key={m.slug} to={`/team/${m.slug}`} title={`${m.name} — ${m.role_title}`} className="avatar-chip">
-                        <img
-                          src={m.photo_url || "/assets/img/team/placeholder.svg"}
-                          alt={m.name}
-                          onError={(e) => { e.currentTarget.src = "/assets/img/team/placeholder.svg"; }}
-                        />
-                      </Link>
-                    ))}
-                  </div>
-                  <Link to="/team" className="btn--link" style={{ fontSize: "0.85rem" }}>
-                    Browse all {members.length} profiles <ArrowRight size={14} />
-                  </Link>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </section>
 
