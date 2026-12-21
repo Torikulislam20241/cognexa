@@ -14,6 +14,9 @@ const EMPTY_MEMBER = {
   wing_name: "",
   wing_role: "",
   is_advisor: false,
+  is_executive: false,
+  is_academic_fellow: false,
+  academic_appointment: "",
   is_ethics_member: false,
   ethics_role: "",
   is_hr_member: false,
@@ -76,6 +79,9 @@ const EMPTY_POSITION = {
   location: "Dhaka / Hybrid",
   department_slug: "",
   status: "Open",
+  opening_date: "",
+  deadline: "",
+  work_arrangement: "",
   summary: "",
   responsibilities: "",
   eligibility: "",
@@ -132,6 +138,7 @@ export default function CmsManager({
     addressText: "",
     messengerUrl: "",
     whatsappUrl: "",
+    membershipPdfUrl: "",
     mapEmbed: "",
     tickerText: "",
     universitiesText: "",
@@ -144,7 +151,7 @@ export default function CmsManager({
   useEffect(() => {
     if (!site || !site.name) return;
     setSiteForm({
-      name: site.name || "Cognexa",
+      name: site.name || "CIKI Lab",
       fullName: site.fullName || "",
       short: site.short || "",
       tagline: site.tagline || "",
@@ -154,6 +161,7 @@ export default function CmsManager({
       addressText: Array.isArray(site.address) ? site.address.join("\n") : site.address || "",
       messengerUrl: site.messengerUrl || "",
       whatsappUrl: site.whatsappUrl || "",
+      membershipPdfUrl: site.membershipPdfUrl || "",
       mapEmbed: site.mapEmbed || "",
       tickerText: Array.isArray(site.tickerItems) ? site.tickerItems.join(", ") : "",
       universitiesText: Array.isArray(site.advisorUniversities) ? site.advisorUniversities.join("\n") : "",
@@ -228,6 +236,9 @@ export default function CmsManager({
       wing_name: m.wing_name || "",
       wing_role: m.wing_role || "",
       is_advisor: Boolean(m.is_advisor),
+      is_executive: Boolean(m.is_executive),
+      is_academic_fellow: Boolean(m.is_academic_fellow),
+      academic_appointment: m.academic_appointment || "",
       is_ethics_member: Boolean(m.is_ethics_member),
       ethics_role: m.ethics_role || "",
       is_hr_member: Boolean(m.is_hr_member),
@@ -267,6 +278,9 @@ export default function CmsManager({
         wing_name: memberForm.wing_name,
         wing_role: memberForm.wing_role,
         is_advisor: memberForm.is_advisor,
+        is_executive: memberForm.is_executive,
+        is_academic_fellow: memberForm.is_academic_fellow,
+        academic_appointment: memberForm.academic_appointment,
         is_ethics_member: memberForm.is_ethics_member,
         ethics_role: memberForm.ethics_role,
         is_hr_member: memberForm.is_hr_member,
@@ -305,6 +319,7 @@ export default function CmsManager({
       address: siteForm.addressText.split("\n").map((s) => s.trim()).filter(Boolean),
       messengerUrl: siteForm.messengerUrl,
       whatsappUrl: siteForm.whatsappUrl,
+      membershipPdfUrl: siteForm.membershipPdfUrl,
       mapEmbed: siteForm.mapEmbed,
       tickerItems: siteForm.tickerText.split(",").map((s) => s.trim()).filter(Boolean),
       advisorUniversities: siteForm.universitiesText.split("\n").map((s) => s.trim()).filter(Boolean),
@@ -385,6 +400,11 @@ export default function CmsManager({
               <div>
                 <label className="muted" style={{ fontSize: "0.76rem" }}>Membership Tier</label>
                 <select className="select" value={memberForm.membership_tier} onChange={(e) => setMemberForm({ ...memberForm, membership_tier: e.target.value })}>
+                  <option value="CIKI Fellow">CIKI Fellow</option>
+                  <option value="Senior Researcher">Senior Researcher</option>
+                  <option value="Researcher">Researcher</option>
+                  <option value="Associate Researcher">Associate Researcher</option>
+                  <option value="Research Trainee">Research Trainee</option>
                   <option value="Fellow Member">Fellow Member</option>
                   <option value="Senior Member">Senior Member</option>
                   <option value="General Member">General Member</option>
@@ -447,7 +467,15 @@ export default function CmsManager({
             <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", fontSize: "0.85rem" }}>
               <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
                 <input type="checkbox" checked={memberForm.is_advisor} onChange={(e) => setMemberForm({ ...memberForm, is_advisor: e.target.checked })} />
-                Advisory Panel Member
+                Advisory Board Member
+              </label>
+              <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                <input type="checkbox" checked={memberForm.is_executive} onChange={(e) => setMemberForm({ ...memberForm, is_executive: e.target.checked })} />
+                Executive Member
+              </label>
+              <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                <input type="checkbox" checked={memberForm.is_academic_fellow} onChange={(e) => setMemberForm({ ...memberForm, is_academic_fellow: e.target.checked })} />
+                Academic Member (Fellow, CIKI Lab)
               </label>
               <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
                 <input type="checkbox" checked={memberForm.is_ethics_member} onChange={(e) => setMemberForm({ ...memberForm, is_ethics_member: e.target.checked })} />
@@ -458,6 +486,13 @@ export default function CmsManager({
                 HR Team
               </label>
             </div>
+
+            {memberForm.is_academic_fellow && (
+              <div>
+                <label className="muted" style={{ fontSize: "0.76rem" }}>University Appointment (for Fellow, CIKI Lab)</label>
+                <input className="input" value={memberForm.academic_appointment} onChange={(e) => setMemberForm({ ...memberForm, academic_appointment: e.target.value })} placeholder="e.g. Associate Professor of Computer Science" />
+              </div>
+            )}
 
             <button type="submit" className="btn btn--primary btn--sm" style={{ justifySelf: "start" }}>
               <Save size={14} /> {memberForm.slug ? "Save Changes Live" : "Add Member Live"}
@@ -904,10 +939,14 @@ export default function CmsManager({
               <input className="input" placeholder="Type (e.g. General membership)" value={posForm.type} onChange={(e) => setPosForm({ ...posForm, type: e.target.value })} />
               <select className="select" value={posForm.status} onChange={(e) => setPosForm({ ...posForm, status: e.target.value })}>
                 <option value="Open">Open</option>
+                <option value="Coming Soon">Coming Soon</option>
                 <option value="Closed">Closed</option>
               </select>
               <input className="input" placeholder="Membership tier" value={posForm.membership_tier} onChange={(e) => setPosForm({ ...posForm, membership_tier: e.target.value })} />
               <input className="input" placeholder="Location" value={posForm.location} onChange={(e) => setPosForm({ ...posForm, location: e.target.value })} />
+              <input className="input" placeholder="Work arrangement (e.g. Hybrid / Flexible)" value={posForm.work_arrangement} onChange={(e) => setPosForm({ ...posForm, work_arrangement: e.target.value })} />
+              <input className="input" placeholder="Deadline (e.g. Rolling / 30 Jun 2026)" value={posForm.deadline} onChange={(e) => setPosForm({ ...posForm, deadline: e.target.value })} />
+              <input className="input" placeholder="Confirmed opening date (if Coming Soon)" value={posForm.opening_date} onChange={(e) => setPosForm({ ...posForm, opening_date: e.target.value })} />
             </div>
             <textarea className="textarea" rows={2} placeholder="Role summary" value={posForm.summary} onChange={(e) => setPosForm({ ...posForm, summary: e.target.value })} />
             <div className="grid-2" style={{ gap: "0.85rem" }}>
@@ -940,6 +979,9 @@ export default function CmsManager({
                               location: p.location || "",
                               department_slug: p.department_slug || "",
                               status: p.status || "Open",
+                              opening_date: p.opening_date || "",
+                              deadline: p.deadline || "",
+                              work_arrangement: p.work_arrangement || "",
                               summary: p.summary || "",
                               responsibilities: Array.isArray(p.responsibilities) ? p.responsibilities.join("\n") : "",
                               eligibility: Array.isArray(p.eligibility) ? p.eligibility.join("\n") : "",
@@ -1062,6 +1104,10 @@ export default function CmsManager({
                 <label className="muted" style={{ fontSize: "0.76rem" }}>WhatsApp URL</label>
                 <input className="input" value={siteForm.whatsappUrl} onChange={(e) => setSiteForm({ ...siteForm, whatsappUrl: e.target.value })} />
               </div>
+            </div>
+            <div>
+              <label className="muted" style={{ fontSize: "0.76rem" }}>Membership Structure PDF URL</label>
+              <input className="input" placeholder="/brand/ciki-membership-structure.pdf or https://..." value={siteForm.membershipPdfUrl} onChange={(e) => setSiteForm({ ...siteForm, membershipPdfUrl: e.target.value })} />
             </div>
             <div>
               <label className="muted" style={{ fontSize: "0.76rem" }}>Full Site Title</label>

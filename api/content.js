@@ -140,16 +140,19 @@ export async function POST(request) {
       const row = await one(
         `INSERT INTO team_members (
           slug, name, role_title, group_name, membership_tier, badge, affiliation,
-          sub_lab, wing_name, wing_role, is_advisor, is_ethics_member, ethics_role,
-          is_hr_member, hr_role, photo_url, quote, bio, interests, department_slugs, links, sort_order, is_published
+          sub_lab, wing_name, wing_role, is_advisor, is_executive, is_academic_fellow, academic_appointment,
+          is_ethics_member, ethics_role, is_hr_member, hr_role, photo_url, quote, bio,
+          interests, department_slugs, links, sort_order, is_published
         ) VALUES (
-          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18::jsonb,$19::jsonb,$20::jsonb,$21::jsonb,$22,$23
+          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21::jsonb,$22::jsonb,$23::jsonb,$24::jsonb,$25,$26
         )
         ON CONFLICT (slug) DO UPDATE SET
           name = EXCLUDED.name, role_title = EXCLUDED.role_title, group_name = EXCLUDED.group_name,
           membership_tier = EXCLUDED.membership_tier, badge = EXCLUDED.badge, affiliation = EXCLUDED.affiliation,
           sub_lab = EXCLUDED.sub_lab, wing_name = EXCLUDED.wing_name, wing_role = EXCLUDED.wing_role,
-          is_advisor = EXCLUDED.is_advisor, is_ethics_member = EXCLUDED.is_ethics_member, ethics_role = EXCLUDED.ethics_role,
+          is_advisor = EXCLUDED.is_advisor, is_executive = EXCLUDED.is_executive,
+          is_academic_fellow = EXCLUDED.is_academic_fellow, academic_appointment = EXCLUDED.academic_appointment,
+          is_ethics_member = EXCLUDED.is_ethics_member, ethics_role = EXCLUDED.ethics_role,
           is_hr_member = EXCLUDED.is_hr_member, hr_role = EXCLUDED.hr_role, photo_url = EXCLUDED.photo_url,
           quote = EXCLUDED.quote, bio = EXCLUDED.bio, interests = EXCLUDED.interests,
           department_slugs = EXCLUDED.department_slugs, links = EXCLUDED.links, sort_order = EXCLUDED.sort_order,
@@ -159,7 +162,7 @@ export async function POST(request) {
           slug,
           sanitizeString(body.name, 160),
           sanitizeString(body.role_title, 160),
-          sanitizeString(body.group_name, 120) || "Research Assistants",
+          sanitizeString(body.group_name, 120) || "General Members",
           sanitizeString(body.membership_tier, 80) || "General Member",
           sanitizeString(body.badge, 80) || sanitizeString(body.membership_tier, 80) || "Member",
           sanitizeString(body.affiliation, 200),
@@ -167,6 +170,9 @@ export async function POST(request) {
           sanitizeString(body.wing_name, 120),
           sanitizeString(body.wing_role, 120),
           Boolean(body.is_advisor),
+          Boolean(body.is_executive),
+          Boolean(body.is_academic_fellow),
+          sanitizeString(body.academic_appointment, 200),
           Boolean(body.is_ethics_member),
           sanitizeString(body.ethics_role, 120),
           Boolean(body.is_hr_member),
@@ -260,22 +266,26 @@ export async function POST(request) {
       const row = await one(
         `INSERT INTO positions (
           slug, title, type, membership_tier, location, department_slug,
-          status, summary, responsibilities, eligibility, how_to_apply, is_published
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,$12)
+          status, opening_date, deadline, work_arrangement, summary, responsibilities, eligibility, how_to_apply, is_published
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb,$14,$15)
         ON CONFLICT (slug) DO UPDATE SET
           title = EXCLUDED.title, type = EXCLUDED.type, membership_tier = EXCLUDED.membership_tier,
           location = EXCLUDED.location, department_slug = EXCLUDED.department_slug, status = EXCLUDED.status,
+          opening_date = EXCLUDED.opening_date, deadline = EXCLUDED.deadline, work_arrangement = EXCLUDED.work_arrangement,
           summary = EXCLUDED.summary, responsibilities = EXCLUDED.responsibilities,
           eligibility = EXCLUDED.eligibility, how_to_apply = EXCLUDED.how_to_apply, is_published = EXCLUDED.is_published
         RETURNING *`,
         [
           slug,
           sanitizeString(body.title, 200),
-          sanitizeString(body.type, 100) || "Research Track",
+          sanitizeString(body.type, 100) || "General membership",
           sanitizeString(body.membership_tier, 80) || "General membership",
           sanitizeString(body.location, 120) || "Dhaka / Hybrid",
           sanitizeString(body.department_slug, 120),
           sanitizeString(body.status, 40) || "Open",
+          sanitizeString(body.opening_date, 80),
+          sanitizeString(body.deadline, 80),
+          sanitizeString(body.work_arrangement, 120),
           sanitizeString(body.summary, 1000),
           JSON.stringify(Array.isArray(body.responsibilities) ? body.responsibilities : asArray(body.responsibilities)),
           JSON.stringify(Array.isArray(body.eligibility) ? body.eligibility : asArray(body.eligibility)),

@@ -7,7 +7,7 @@ import { useData } from "../context/DataContext";
 export function PublicationsPage() {
   const { publications, departments, members, stats, publicLoading } = useData();
   const [searchParams, setSearchParams] = useSearchParams();
-  usePageMeta("Publications & Achievements", "Browse Cognexa peer-reviewed papers, book chapters, and patents.");
+  usePageMeta("Publications & Achievements", "Browse CIKI Lab peer-reviewed papers, book chapters, and patents.");
 
   const initialType = searchParams.get("type") || "ALL";
   const initialPerson = searchParams.get("person") || "ALL";
@@ -59,7 +59,7 @@ export function PublicationsPage() {
           <span className="eyebrow">Research Outputs</span>
           <h1>Publications &amp; Patents</h1>
           <p className="section-lead">
-            Explore peer-reviewed journal articles, conference proceedings, book chapters, and patent filings across Cognexa labs.
+            Explore peer-reviewed journal articles, conference proceedings, book chapters, and patent filings across CIKI Lab research areas.
           </p>
 
           {/* AIRIL 4-KPI Summary Strip */}
@@ -220,7 +220,7 @@ export function PublicationDetailPage() {
   const { publications, members, departments } = useData();
   const pub = publications.find((p) => p.slug === slug);
 
-  usePageMeta(pub?.title || "Publication", pub?.abstract || "Cognexa publication record.");
+  usePageMeta(pub?.title || "Publication", pub?.abstract || "CIKI Lab publication record.");
 
   if (!pub) {
     return (
@@ -262,7 +262,7 @@ export function PublicationDetailPage() {
         <div className="site-container split-36">
           <div style={{ display: "grid", gap: "1.25rem" }}>
             <div className="card">
-              <span className="eyebrow">Authors (Cognexa Lab)</span>
+              <span className="eyebrow">Authors (CIKI Lab)</span>
               <div style={{ display: "grid", gap: "0.65rem" }}>
                 {linkedAuthors.length > 0 ? (
                   linkedAuthors.map((a) => (
@@ -298,7 +298,7 @@ export function PublicationDetailPage() {
           <div className="card card--accent-top">
             <span className="eyebrow">Abstract</span>
             <p style={{ fontSize: "1.02rem", lineHeight: 1.8, marginBottom: "1.5rem" }}>
-              {pub.abstract || "Detailed abstract is maintained in the Cognexa academic archive."}
+              {pub.abstract || "Detailed abstract is maintained in the CIKI Lab academic archive."}
             </p>
             <div style={{ paddingTop: "1rem", borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
               <span className="muted" style={{ fontSize: "0.86rem" }}>All Authors: {(pub.authors || []).join(", ")}</span>

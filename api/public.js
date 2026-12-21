@@ -23,8 +23,9 @@ export async function GET() {
       ),
       query(
         `SELECT id, slug, name, role_title, group_name, membership_tier, badge, affiliation,
-                sub_lab, wing_name, wing_role, is_advisor, is_ethics_member, ethics_role,
-                is_hr_member, hr_role, photo_url, quote, bio, interests, department_slugs, links, sort_order
+                sub_lab, wing_name, wing_role, is_advisor, is_executive, is_academic_fellow, academic_appointment,
+                is_ethics_member, ethics_role, is_hr_member, hr_role, photo_url, quote, bio,
+                interests, department_slugs, links, sort_order
          FROM team_members WHERE is_published = true ORDER BY sort_order ASC, id ASC`
       ),
       query(
@@ -39,7 +40,7 @@ export async function GET() {
       ),
       query(
         `SELECT id, slug, title, type, membership_tier, location, department_slug, status,
-                summary, responsibilities, eligibility, how_to_apply
+                opening_date, deadline, work_arrangement, summary, responsibilities, eligibility, how_to_apply
          FROM positions WHERE is_published = true ORDER BY id ASC`
       ),
       query(
@@ -96,8 +97,30 @@ export async function POST(request) {
         return json({ error: "Please accept the data processing consent checkbox." }, 400);
       }
 
-      const avatarData = sanitizeString(body.avatar_data, 500_000);
-      const cvData = sanitizeString(body.cv_data, 1_600_000);
+      const positionSlug = sanitizeString(body.position_slug, 120);
+      const positionTitle = sanitizeString(body.position_title, 200);
+      if (positionSlug) {
+        const matchedPos = await one(
+          `SELECT status, title FROM positions WHERE slug = $1 AND is_published = true`,
+          [positionSlug]
+        );
+        if (matchedPos && matchedPos.status !== "Open") {
+          return json(
+            { error: `Position "${matchedPos.title}" is currently ${matchedPos.status} and is not accepting applications.` },
+            400
+          );
+        }
+      }
+
+      if (body.avatar_data && String(body.avatar_data).length > 460_000) {
+        return json({ error: "Profile photo exceeds the 300 KB upload limit." }, 400);
+      }
+      if (body.cv_data && String(body.cv_data).length > 1_550_000) {
+        return json({ error: "CV / Resume file exceeds the 1 MB upload limit." }, 400);
+      }
+
+      const avatarData = sanitizeString(body.avatar_data, 460_000);
+      const cvData = sanitizeString(body.cv_data, 1_550_000);
 
       const inserted = await one(
         `INSERT INTO applications (
@@ -110,8 +133,8 @@ export async function POST(request) {
           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16,$17,$18,$19,$20,$21,$22,$23,true,'New'
         ) RETURNING id, created_at`,
         [
-          sanitizeString(body.position_slug, 120),
-          sanitizeString(body.position_title, 200),
+          positionSlug,
+          positionTitle,
           fullName,
           email,
           sanitizeString(body.phone, 60),
@@ -141,7 +164,7 @@ export async function POST(request) {
           ok: true,
           id: inserted.id,
           message:
-            "Application submitted! Our HR & Lab Leads review candidates bi-weekly. If accepted, an administrator will provision your Cognexa Portal credentials.",
+            "Application submitted! Our HR & Lab Leads review candidates bi-weekly. If accepted, an administrator will provision your CIKI Lab Portal credentials.",
         },
         201
       );
@@ -179,18 +202,18 @@ export async function POST(request) {
         one(`SELECT value FROM site_settings WHERE key = 'site'`),
       ]);
       const site = siteRow?.value || {};
-      let reply = `Cognexa (${site.fullName || "AI Research & Innovation Lab"}) conducts research across ${depts.length} departments including ${depts.slice(0, 4).map((d) => d.name).join(", ")}. Explore our publications, team profiles, or contact us at ${site.email || "info@cognexa.org"}.`;
+      let reply = `CIKI Lab (${site.fullName || "Center for Intelligence, Knowledge and Innovation"}) conducts research across ${depts.length} departments including ${depts.slice(0, 4).map((d) => d.name).join(", ")}. Explore our publications, team profiles, or contact us at ${site.email || "info@cikilab.org"}.`;
 
       if (question.includes("research") || question.includes("area") || question.includes("department")) {
-        reply = `Cognexa currently operates ${depts.length} specialized research departments: ${depts.map((d) => d.name).join("; ")}. Visit the Research & Departments directory to explore each team and its outputs.`;
+        reply = `CIKI Lab currently operates ${depts.length} specialized research departments: ${depts.map((d) => d.name).join("; ")}. Visit the Research & Departments directory to explore each area and its outputs.`;
       } else if (question.includes("join") || question.includes("apply") || question.includes("account") || question.includes("register")) {
-        reply = `We currently have ${pos.length} open tracks (${pos.map((p) => p.title).join(", ")}). Submit an application on the Join Us page! Note: Portal accounts cannot be self-registered—once accepted, an administrator creates your account with your role, email, and password.`;
-      } else if (question.includes("lead") || question.includes("pi") || question.includes("founder") || question.includes("who")) {
-        reply = `Cognexa is led by Founder & Principal Investigator Prof. Dr. A. K. M. Rahman and Co-Founder & Lab Director Tariq Mahmud, alongside international advisors across 8 partner universities.`;
+        reply = `We currently list ${pos.length} open track(s) (${pos.map((p) => p.title).join(", ") || "see Join CIKI Lab"}). Review our 5 Membership Structure grades and apply on Join CIKI Lab! Note: Portal accounts cannot be self-registered—once accepted, an administrator creates your account with your role, email, and password.`;
+      } else if (question.includes("lead") || question.includes("pi") || question.includes("advisor") || question.includes("who")) {
+        reply = `CIKI Lab brings together 25 community researchers and 7 international advisory board members across IUBAT, Albukhary International University, Woosong University, SUNY Albany, Kyushu University, and more.`;
       } else if (question.includes("news") || question.includes("event") || question.includes("paper") || question.includes("pub")) {
-        reply = `Top cited works include "${pubs[0]?.title}" (${pubs[0]?.citations || 0} citations). Visit News & Events or Publications for full abstracts, DOI links, and upcoming workshops.`;
+        reply = `Featured published work includes "${pubs[0]?.title}" (${pubs[0]?.citations || 0} citations). Visit Publications for abstracts, DOI links, and departmental research.`;
       } else if (question.includes("contact") || question.includes("email") || question.includes("phone") || question.includes("address")) {
-        reply = `Reach Cognexa at ${site.email || "info@cognexa.org"} or ${site.phone || "+880 1700 000000"}. Location: ${(site.address || []).join(", ")}. You can also use WhatsApp or the Contact page.`;
+        reply = `Reach CIKI Lab at ${site.email || "info@cikilab.org"} or ${site.phone || "01332828660"}. Location: ${(site.address || []).join(", ")}.`;
       }
       return json({ reply });
     }

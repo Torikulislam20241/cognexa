@@ -93,9 +93,13 @@ async function main() {
     await query(
       `INSERT INTO positions (
         slug, title, type, membership_tier, location, department_slug,
-        status, summary, responsibilities, eligibility, how_to_apply, is_published
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,true)`,
-      [pos.slug, pos.title, pos.type, pos.membership_tier, pos.location, pos.department_slug, pos.status, pos.summary, JSON.stringify(pos.responsibilities), JSON.stringify(pos.eligibility), pos.how_to_apply]
+        status, opening_date, deadline, work_arrangement, summary, responsibilities, eligibility, how_to_apply, is_published
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb,$14,true)`,
+      [
+        pos.slug, pos.title, pos.type, pos.membership_tier, pos.location, pos.department_slug,
+        pos.status, pos.opening_date || "", pos.deadline || "", pos.work_arrangement || "",
+        pos.summary, JSON.stringify(pos.responsibilities), JSON.stringify(pos.eligibility), pos.how_to_apply,
+      ]
     );
   }
 
