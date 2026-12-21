@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import {
@@ -36,67 +37,70 @@ import NotFound from "./pages/NotFound";
 
 export default function App() {
   return (
-    <Routes>
-      {/* Standalone Portal & ERP-style Sign-In Routes (no public header/footer clutter) */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/admin" element={<LoginPage />} />
-      <Route path="/portal" element={<PortalPage />} />
+    <>
+      <Routes>
+        {/* Standalone Portal & ERP-style Sign-In Routes (no public header/footer clutter) */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin" element={<LoginPage />} />
+        <Route path="/portal" element={<PortalPage />} />
 
-      {/* Public Research Lab Routes */}
-      <Route
-        path="*"
-        element={
-          <Layout>
-            <Routes>
-              <Route path="/" element={<Home />} />
+        {/* Public Research Lab Routes */}
+        <Route
+          path="*"
+          element={
+            <Layout>
+              <Routes>
+                <Route path="/" element={<Home />} />
 
-              {/* About & Governance (AIRIL + CIKI) */}
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/about/vision-mission" element={<VisionMissionPage />} />
-              <Route path="/about/message" element={<MessagesPage />} />
-              <Route path="/about/hr" element={<HrPage />} />
-              <Route path="/administration" element={<AdministrationPage />} />
-              <Route path="/about/ethics-committee" element={<EthicsCommitteePage />} />
-              <Route path="/policies" element={<PoliciesPage />} />
+                {/* About & Governance (AIRIL + CIKI) */}
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/about/vision-mission" element={<VisionMissionPage />} />
+                <Route path="/about/message" element={<MessagesPage />} />
+                <Route path="/about/hr" element={<HrPage />} />
+                <Route path="/administration" element={<AdministrationPage />} />
+                <Route path="/about/ethics-committee" element={<EthicsCommitteePage />} />
+                <Route path="/policies" element={<PoliciesPage />} />
 
-              {/* Research & Relational Departments (AIRIL + CIKI) */}
-              <Route path="/research" element={<ResearchOverviewPage />} />
-              <Route path="/research/departments" element={<DepartmentsDirectoryPage />} />
-              <Route path="/research/:slug" element={<DepartmentDetailPage />} />
-              <Route path="/research/:slug/researchers" element={<DepartmentDetailPage />} />
-              <Route path="/research/:slug/research" element={<DepartmentDetailPage />} />
+                {/* Research & Relational Departments (AIRIL + CIKI) */}
+                <Route path="/research" element={<ResearchOverviewPage />} />
+                <Route path="/research/departments" element={<DepartmentsDirectoryPage />} />
+                <Route path="/research/:slug" element={<DepartmentDetailPage />} />
+                <Route path="/research/:slug/researchers" element={<DepartmentDetailPage />} />
+                <Route path="/research/:slug/research" element={<DepartmentDetailPage />} />
 
-              {/* Publications & Achievements */}
-              <Route path="/publications" element={<PublicationsPage />} />
-              <Route path="/publications/:slug" element={<PublicationDetailPage />} />
-              <Route path="/achievements" element={<PublicationsPage />} />
-              <Route path="/achievements/:slug" element={<PublicationDetailPage />} />
+                {/* Publications & Achievements */}
+                <Route path="/publications" element={<PublicationsPage />} />
+                <Route path="/publications/:slug" element={<PublicationDetailPage />} />
+                <Route path="/achievements" element={<PublicationsPage />} />
+                <Route path="/achievements/:slug" element={<PublicationDetailPage />} />
 
-              {/* People, Team & Advisory Panel */}
-              <Route path="/team" element={<TeamPage />} />
-              <Route path="/team/:slug" element={<MemberProfilePage />} />
-              <Route path="/members" element={<TeamPage />} />
-              <Route path="/members/:slug" element={<MemberProfilePage />} />
-              <Route path="/advisory-panel" element={<AdvisoryPanelPage />} />
+                {/* People, Team & Advisory Panel */}
+                <Route path="/team" element={<TeamPage />} />
+                <Route path="/team/:slug" element={<MemberProfilePage />} />
+                <Route path="/members" element={<TeamPage />} />
+                <Route path="/members/:slug" element={<MemberProfilePage />} />
+                <Route path="/advisory-panel" element={<AdvisoryPanelPage />} />
 
-              {/* News, Events & Gallery */}
-              <Route path="/news" element={<NewsPage />} />
-              <Route path="/events" element={<EventsPage />} />
-              <Route path="/gallery" element={<GalleryPage />} />
+                {/* News, Events & Gallery */}
+                <Route path="/news" element={<NewsPage />} />
+                <Route path="/events" element={<EventsPage />} />
+                <Route path="/gallery" element={<GalleryPage />} />
 
-              {/* Join / Recruitment & Contact */}
-              <Route path="/join" element={<JoinPage />} />
-              <Route path="/join/:slug" element={<JoinPage />} />
-              <Route path="/open-positions" element={<JoinPage />} />
-              <Route path="/recruitment" element={<JoinPage />} />
-              <Route path="/recruitment/:slug" element={<JoinPage />} />
-              <Route path="/contact" element={<ContactPage />} />
+                {/* Join / Recruitment & Contact */}
+                <Route path="/join" element={<JoinPage />} />
+                <Route path="/join/:slug" element={<JoinPage />} />
+                <Route path="/open-positions" element={<JoinPage />} />
+                <Route path="/recruitment" element={<JoinPage />} />
+                <Route path="/recruitment/:slug" element={<JoinPage />} />
+                <Route path="/contact" element={<ContactPage />} />
 
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Layout>
-        }
-      />
-    </Routes>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Layout>
+          }
+        />
+      </Routes>
+      <Analytics />
+    </>
   );
 }
