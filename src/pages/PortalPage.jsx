@@ -236,7 +236,7 @@ export default function PortalPage() {
       {/* Sidebar */}
       <aside className="portal-sidebar">
         <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", paddingBottom: "0.9rem", borderBottom: "1px solid var(--border)" }}>
-          <img src="/brand/ciki-icon.png" alt="CIKI Lab" width="34" height="34" style={{ borderRadius: "0.45rem" }} />
+          <img src="/brand/ciki-monogram.png" alt="CIKI Lab" width="34" height="34" style={{ borderRadius: "0.45rem" }} />
           <div>
             <strong style={{ display: "block", fontSize: "1rem" }}>{site.name || "CIKI Lab"} Portal</strong>
             <span className={cfg.badgeClass} style={{ fontSize: "0.66rem", padding: "0.14rem 0.5rem" }}>

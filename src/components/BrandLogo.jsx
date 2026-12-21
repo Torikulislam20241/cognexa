@@ -2,17 +2,18 @@ import { useEffect, useState } from "react";
 
 /**
  * Shared branding component mapping official CIKI Lab logo variants:
- * - primary: Primary horizontal logo (ivory/light surfaces)
- * - reversed: Reversed horizontal logo (dark charcoal surfaces)
- * - monogram: Square app-icon / monogram artwork paired with visible "CIKI Lab"
- * - monochrome: Single-color print / grayscale treatment
+ * - primary: Primary horizontal lockup (1500x385 transparent PNG for ivory/light surfaces)
+ * - reversed: Reversed horizontal logo for dark charcoal surfaces
+ * - monogram: Official 600x600 square C monogram paired with visible "CIKI Lab"
+ * - monochrome: Official 1500x385 single-color (#1F2A2E Graphite) lockup
  * - auto: Switches cleanly between primary and reversed based on active theme or explicit surface
  */
 export default function BrandLogo({
   variant = "auto",
   surface = null,
-  height = 38,
+  height = 40,
   showLabel = false,
+  compactOnMobile = false,
   className = "",
 }) {
   const [docTheme, setDocTheme] = useState(() =>
@@ -42,11 +43,12 @@ export default function BrandLogo({
         style={{ display: "inline-flex", alignItems: "center", gap: "0.6rem" }}
       >
         <img
-          src="/brand/ciki-icon.png"
+          src="/brand/ciki-monogram.png"
           alt="CIKI Lab emblem"
           width={height}
           height={height}
-          style={{ width: height, height, borderRadius: "0.55rem", objectFit: "contain" }}
+          className="ciki-brand-logo"
+          style={{ width: height, height, borderRadius: "0.45rem", objectFit: "contain" }}
         />
         {showLabel && (
           <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "1.1rem", letterSpacing: "-0.02em" }}>
@@ -57,40 +59,45 @@ export default function BrandLogo({
     );
   }
 
-  const src =
-    variant === "monochrome"
-      ? "/brand/ciki-wordmark.png"
-      : effectiveDark
-      ? "/brand/ciki-wordmark-reversed.png"
-      : "/brand/ciki-wordmark.png";
+  if (variant === "monochrome") {
+    return (
+      <span className={`brand-lockup ${className}`} style={{ display: "inline-flex", alignItems: "center" }}>
+        <img
+          src="/brand/ciki-lockup-monochrome.png"
+          alt="CIKI Lab"
+          className="ciki-brand-logo"
+          style={{ height, width: "auto", objectFit: "contain" }}
+        />
+      </span>
+    );
+  }
 
-  const width = Math.round(height * 2.775);
+  if (effectiveDark) {
+    return (
+      <span className={`brand-lockup ${className}`} style={{ display: "inline-flex", alignItems: "center" }}>
+        <img
+          src="/brand/ciki-wordmark-reversed.png"
+          alt="CIKI Lab"
+          className="ciki-brand-logo"
+          style={{ height, width: "auto", objectFit: "contain" }}
+        />
+      </span>
+    );
+  }
 
   return (
-    <span
-      className={`brand-lockup ${className}`}
-      style={{ display: "inline-flex", alignItems: "center", gap: "0.75rem" }}
-    >
-      <img
-        src={src}
-        alt="CIKI Lab"
-        width={width}
-        height={height}
-        className="ciki-brand-logo"
-        style={{
-          height,
-          width: "auto",
-          objectFit: "contain",
-          filter: variant === "monochrome" ? "grayscale(1) contrast(1.2)" : undefined,
-        }}
-      />
-      {showLabel && (
-        <span className="brand-lockup__meta">
-          <span className="brand-lockup__sub">
-            Center for Intelligence,<br />Knowledge and Innovation
-          </span>
-        </span>
-      )}
+    <span className={`brand-lockup ${className}`} style={{ display: "inline-flex", alignItems: "center" }}>
+      <picture>
+        {compactOnMobile && (
+          <source media="(max-width: 639px)" srcSet="/brand/ciki-wordmark-compact.png" />
+        )}
+        <img
+          src="/brand/ciki-lockup-primary.png"
+          alt="CIKI Lab — Center for Intelligence, Knowledge and Innovation"
+          className="ciki-brand-logo"
+          style={{ height, width: "auto", objectFit: "contain" }}
+        />
+      </picture>
     </span>
   );
 }

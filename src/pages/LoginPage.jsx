@@ -56,13 +56,13 @@ export default function LoginPage() {
           style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}
         >
           <div style={{ marginBottom: "1.5rem" }}>
-            <BrandLogo variant="auto" height={56} showLabel={false} />
+            <BrandLogo variant="auto" height={52} showLabel={false} />
           </div>
           <span className="badge">
             <ShieldCheck size={14} /> CIKI Lab Member Portal
           </span>
-          <h2 style={{ fontSize: "clamp(1.65rem, 2.8vw, 2.3rem)", marginTop: "1rem", marginBottom: "0.6rem" }}>
-            Center for Intelligence, Knowledge and Innovation
+          <h2 style={{ fontSize: "clamp(1.55rem, 2.5vw, 2.05rem)", marginTop: "1rem", marginBottom: "0.6rem" }}>
+            Role-Based Research Workspace
           </h2>
           <p className="muted" style={{ maxWidth: "42ch", fontSize: "0.95rem", lineHeight: 1.65, margin: 0 }}>
             Role-based research workspace for Principal Investigators, HR &amp; Operations, Lab Leads, Researchers, and Trainees.

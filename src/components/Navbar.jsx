@@ -52,7 +52,7 @@ export default function Navbar({ theme, onToggleTheme }) {
     <header className="topbar" ref={headerRef}>
       <nav className="site-container nav-inner" aria-label="Primary navigation">
         <Link to="/" className="brand ciki-brand-link" aria-label="CIKI Lab home">
-          <BrandLogo variant="auto" height={38} className="ciki-header-logo" />
+          <BrandLogo variant="auto" compactOnMobile showLabel={false} height={42} className="ciki-header-logo" />
         </Link>
 
         <ul className="nav-links">

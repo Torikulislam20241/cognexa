@@ -19,21 +19,21 @@ const FALLBACK_SITE = {
   mapEmbed: "https://www.google.com/maps?q=Niketan+Gulshan+1+Dhaka+1212&output=embed",
   messengerUrl: "https://www.facebook.com/share/1FxkmjwuSK/",
   whatsappUrl: "https://wa.me/8801332828660",
-  membershipPdfUrl: "",
+  membershipPdfUrl: "/brand/ciki-membership-structure.pdf",
   membershipGrades: [
     {
       grade: "CIKI Fellow",
-      eligibility: "At least one published article in a Web of Science Core Collection journal ranked Q1 in JCR, or a Scopus-indexed journal ranked Q1 by CiteScore. Demonstrated research leadership is also required.",
+      eligibility: "At least one published article in a Web of Science Core Collection journal ranked Q1 in JCR or a Scopus-indexed journal ranked Q1 by CiteScore. Applicants must also demonstrate research leadership.",
       routeBadge: "WoS Q1 (JCR) or Scopus Q1 (CiteScore) + Leadership",
     },
     {
       grade: "Senior Researcher",
-      eligibility: "At least one published article in a Web of Science Core Collection journal ranked Q2 or Q3 in JCR, or a Scopus-indexed journal ranked Q2 or Q3 by CiteScore.",
+      eligibility: "At least one published article in a Web of Science Core Collection journal ranked Q2 or Q3 in JCR or a Scopus-indexed journal ranked Q2 or Q3 by CiteScore.",
       routeBadge: "WoS Q2/Q3 (JCR) or Scopus Q2/Q3 (CiteScore)",
     },
     {
       grade: "Researcher",
-      eligibility: "At least one published article in a Scopus-indexed journal ranked Q4 or higher by CiteScore.",
+      eligibility: "At least one published article in a Scopus-indexed journal with a CiteScore quartile of Q4 or higher.",
       routeBadge: "Scopus Q4+ Journal (CiteScore)",
     },
     {

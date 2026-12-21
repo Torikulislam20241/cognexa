@@ -11,17 +11,17 @@ const DEFAULT_MEMBERSHIP_GRADES = [
   {
     grade: "CIKI Fellow",
     eligibility:
-      "At least one published article in a Web of Science Core Collection journal ranked Q1 in JCR, or a Scopus-indexed journal ranked Q1 by CiteScore. Demonstrated research leadership is also required.",
+      "At least one published article in a Web of Science Core Collection journal ranked Q1 in JCR or a Scopus-indexed journal ranked Q1 by CiteScore. Applicants must also demonstrate research leadership.",
   },
   {
     grade: "Senior Researcher",
     eligibility:
-      "At least one published article in a Web of Science Core Collection journal ranked Q2 or Q3 in JCR, or a Scopus-indexed journal ranked Q2 or Q3 by CiteScore.",
+      "At least one published article in a Web of Science Core Collection journal ranked Q2 or Q3 in JCR or a Scopus-indexed journal ranked Q2 or Q3 by CiteScore.",
   },
   {
     grade: "Researcher",
     eligibility:
-      "At least one published article in a Scopus-indexed journal ranked Q4 or higher by CiteScore.",
+      "At least one published article in a Scopus-indexed journal with a CiteScore quartile of Q4 or higher.",
   },
   {
     grade: "Associate Researcher",
@@ -104,6 +104,7 @@ export function JoinPage() {
   const grades = Array.isArray(site.membershipGrades) && site.membershipGrades.length > 0
     ? site.membershipGrades
     : DEFAULT_MEMBERSHIP_GRADES;
+  const pdfUrl = site.membershipPdfUrl || "/brand/ciki-membership-structure.pdf";
 
   useEffect(() => {
     if (slug && positions.length) {
@@ -336,9 +337,9 @@ export function JoinPage() {
                   These five grades define academic and technical eligibility across CIKI Lab. The status of each Open Position above determines whether applications for a specific call are currently open.
                 </p>
               </div>
-              {site.membershipPdfUrl && (
+              {pdfUrl && (
                 <a
-                  href={site.membershipPdfUrl}
+                  href={pdfUrl}
                   target="_blank"
                   rel="noreferrer noopener"
                   className="btn btn--ghost btn--sm"
@@ -361,18 +362,13 @@ export function JoinPage() {
               ))}
             </div>
 
-            <div className="card" style={{ marginTop: "1.1rem", background: "var(--bg-alt)" }}>
+            <div className="card" style={{ marginTop: "1.1rem", background: "var(--bg-alt)", display: "grid", gap: "0.6rem" }}>
               <p style={{ margin: 0, fontSize: "0.9rem", lineHeight: 1.65, color: "var(--text)" }}>
-                <strong>Indexing &amp; Ranking Rules:</strong> For the Web of Science route, the accepted indexes are{" "}
-                <strong>SCIE, SSCI, AHCI, and ESCI</strong>, with the required journal quartile published in{" "}
-                <strong>Journal Citation Reports (JCR)</strong>. For the Scopus journal route, use the{" "}
-                <strong>CiteScore quartile</strong>. Fellowship and senior eligibility can be met through either applicable route.
+                <strong>Web of Science Core Collection (WoS):</strong> The accepted indexes are Science Citation Index Expanded (<strong>SCIE</strong>), Social Sciences Citation Index (<strong>SSCI</strong>), Arts &amp; Humanities Citation Index (<strong>AHCI</strong>), and Emerging Sources Citation Index (<strong>ESCI</strong>). For this route, the journal must have the required quartile in Clarivate&apos;s <strong>Journal Citation Reports (JCR)</strong>.
               </p>
-              {!site.membershipPdfUrl && (
-                <p className="muted" style={{ margin: "0.55rem 0 0", fontSize: "0.82rem" }}>
-                  Note: The downloadable Membership Structure PDF link will appear here once uploaded via Admin Site Settings.
-                </p>
-              )}
+              <p style={{ margin: 0, fontSize: "0.9rem", lineHeight: 1.65, color: "var(--text)" }}>
+                <strong>Scopus:</strong> Use the journal&apos;s <strong>Scopus CiteScore</strong> quartile to verify journal eligibility. For conference papers, verify the individual publication record in Scopus.
+              </p>
             </div>
           </div>
 
