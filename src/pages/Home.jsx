@@ -136,7 +136,7 @@ export default function Home() {
 
       {/* 3 — FEATURED RESEARCH PUBLICATION */}
       {featuredPub && (
-        <section className="section">
+        <section className="band">
           <div className="site-container">
             <div className="section-head">
               <div>
@@ -193,7 +193,7 @@ export default function Home() {
       )}
 
       {/* 4 — RESEARCH AREAS OVERVIEW */}
-      <section className="section" style={{ background: "var(--bg-alt)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
+      <section className="band band--alt">
         <div className="site-container">
           <div className="section-head">
             <div>
@@ -242,7 +242,7 @@ export default function Home() {
       </section>
 
       {/* 5 — OUR TEAM (FOUR CLICKABLE GROUP LINKS) */}
-      <section className="section">
+      <section className="band">
         <div className="site-container">
           <div className="section-head">
             <div>
@@ -283,7 +283,7 @@ export default function Home() {
 
       {/* 6 — LAB NEWS & UPDATES */}
       {latestNews.length > 0 && (
-        <section className="section" style={{ background: "var(--bg-alt)", borderTop: "1px solid var(--border)" }}>
+        <section className="band band--alt">
           <div className="site-container">
             <div className="section-head">
               <div>
