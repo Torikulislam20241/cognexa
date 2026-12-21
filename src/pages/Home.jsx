@@ -165,7 +165,9 @@ export default function Home() {
 
               {featuredPub.abstract && (
                 <p className="muted" style={{ margin: 0, maxWidth: "85ch", lineHeight: 1.65 }}>
-                  {featuredPub.abstract}
+                  {featuredPub.abstract.length > 260
+                    ? `${featuredPub.abstract.slice(0, 257).trimEnd()}...`
+                    : featuredPub.abstract}
                 </p>
               )}
 
@@ -208,7 +210,7 @@ export default function Home() {
           </div>
 
           {departments.length > 0 ? (
-            <div className="grid-4">
+            <div className="research-areas-grid">
               {departments.map((dept) => (
                 <Link
                   key={dept.slug}
@@ -217,12 +219,10 @@ export default function Home() {
                   style={{ color: "inherit", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "0.75rem" }}
                 >
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", marginBottom: "0.65rem" }}>
-                      <div className="pill-icon">
-                        <DynamicIcon name={dept.icon} size={18} />
-                      </div>
-                      <h3 style={{ fontSize: "1.02rem", margin: 0 }}>{dept.name}</h3>
+                    <div className="pill-icon" style={{ marginBottom: "0.75rem" }}>
+                      <DynamicIcon name={dept.icon} size={18} />
                     </div>
+                    <h3 style={{ fontSize: "1.06rem", margin: "0 0 0.4rem" }}>{dept.name}</h3>
                     <p className="muted" style={{ fontSize: "0.88rem", lineHeight: 1.55, margin: 0 }}>
                       {dept.short_desc}
                     </p>

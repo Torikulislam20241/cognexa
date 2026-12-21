@@ -1541,15 +1541,23 @@ textarea:focus-visible {
 }
 
 .nav-links .nav-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 0.48rem 0.85rem;
+  padding: 0.48rem 0.9rem;
   border-radius: var(--radius-pill);
   font-size: 0.92rem;
   font-weight: 500;
   color: var(--text-muted);
   white-space: nowrap;
-  transition: background 0.16s ease, color 0.16s ease;
+  text-decoration: none;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.nav-links .nav-link::after,
+.nav-links .nav-link.active::after {
+  content: none !important;
+  display: none !important;
 }
 
 .nav-links .nav-link:hover,
@@ -1572,8 +1580,8 @@ textarea:focus-visible {
 
 .nav-links .nav-link--join:hover,
 .nav-links .nav-link--join.active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: #2f6b63;
+  border-color: #2f6b63;
   color: #f7f7f4;
 }
 
@@ -1801,6 +1809,63 @@ textarea:focus-visible {
   background: var(--bg-alt);
   border-bottom: 1px solid var(--border);
   padding-block: 1.25rem;
+}
+
+/* Section headers, cards, icons & grids polish */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.65rem;
+}
+
+.section-head > div {
+  flex: 1 1 320px;
+}
+
+.section-title {
+  margin: 0.25rem 0 0;
+}
+
+.section-lead {
+  margin: 0.45rem 0 0;
+  max-width: 64ch;
+}
+
+.pill-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.7rem;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  color: var(--primary);
+}
+
+.card--accent-top {
+  position: relative;
+  overflow: hidden;
+}
+
+.card--accent-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--grad-brand);
+}
+
+.research-areas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
 }
 
 /* Our Team 4-group grid */
