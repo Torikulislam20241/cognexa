@@ -415,8 +415,10 @@ export default function CmsManager({
               <div>
                 <label className="muted" style={{ fontSize: "0.76rem" }}>Directory Group</label>
                 <select className="select" value={memberForm.group_name} onChange={(e) => setMemberForm({ ...memberForm, group_name: e.target.value })}>
+                  <option value="Faculty Fellows">Faculty Fellows</option>
                   <option value="Fellow Members">Fellow Members</option>
                   <option value="General Members">General Members</option>
+                  <option value="Associate Researchers">Associate Researchers</option>
                   <option value="Advisors">Advisors</option>
                   <option value="Principal Investigator">Principal Investigator</option>
                   <option value="Management & Operations">Management &amp; Operations</option>
@@ -470,12 +472,8 @@ export default function CmsManager({
                 Advisory Board Member
               </label>
               <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-                <input type="checkbox" checked={memberForm.is_executive} onChange={(e) => setMemberForm({ ...memberForm, is_executive: e.target.checked })} />
-                Executive Member
-              </label>
-              <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
                 <input type="checkbox" checked={memberForm.is_academic_fellow} onChange={(e) => setMemberForm({ ...memberForm, is_academic_fellow: e.target.checked })} />
-                Academic Member (Fellow, CIKI Lab)
+                Faculty Fellow (Fellow, CIKI Lab)
               </label>
               <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
                 <input type="checkbox" checked={memberForm.is_ethics_member} onChange={(e) => setMemberForm({ ...memberForm, is_ethics_member: e.target.checked })} />

@@ -21,6 +21,7 @@ import {
 } from "./pages/PublicationsPages";
 import {
   AdvisoryPanelPage,
+  FacultyFellowPage,
   FounderPage,
   MemberProfilePage,
   TeamPage,
@@ -39,6 +40,7 @@ export default function App() {
   return (
     <Routes>
       {/* Standalone Portal & ERP-style Sign-In Routes (no public header/footer clutter) */}
+      <Route path="/signin" element={<LoginPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/admin" element={<LoginPage />} />
       <Route path="/portal" element={<PortalPage />} />
@@ -73,13 +75,16 @@ export default function App() {
               <Route path="/achievements" element={<PublicationsPage />} />
               <Route path="/achievements/:slug" element={<PublicationDetailPage />} />
 
-              {/* People, Team & Advisory Panel */}
+              {/* People, Team, Faculty Fellow & Advisory Board */}
               <Route path="/founder" element={<FounderPage />} />
               <Route path="/team" element={<TeamPage />} />
               <Route path="/team/:slug" element={<MemberProfilePage />} />
               <Route path="/members" element={<TeamPage />} />
               <Route path="/members/:slug" element={<MemberProfilePage />} />
+              <Route path="/advisory-board" element={<AdvisoryPanelPage />} />
               <Route path="/advisory-panel" element={<AdvisoryPanelPage />} />
+              <Route path="/faculty-fellow" element={<FacultyFellowPage />} />
+              <Route path="/faculty-fellows" element={<FacultyFellowPage />} />
 
               {/* News, Events & Gallery */}
               <Route path="/news" element={<NewsPage />} />

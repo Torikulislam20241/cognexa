@@ -9,9 +9,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   LogOut,
-  Moon,
   Shield,
-  Sun,
   UserCog,
   Users,
 } from "lucide-react";
@@ -88,7 +86,7 @@ const ROLE_CONFIG = {
 
 export default function PortalPage() {
   const { user, authLoading, logout, site, departments, refreshPublic } = useData();
-  const { theme, toggle } = useTheme();
+  useTheme();
   const navigate = useNavigate();
 
   const cfg = ROLE_CONFIG[user?.role] || ROLE_CONFIG.researcher;
@@ -273,9 +271,6 @@ export default function PortalPage() {
           <Link to="/" className="portal-nav-btn">
             <ExternalLink size={16} /> Public Website
           </Link>
-          <button type="button" className="portal-nav-btn" onClick={toggle}>
-            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} {theme === "dark" ? "Light Mode" : "Dark Mode"}
-          </button>
           <button
             type="button"
             className="portal-nav-btn"

@@ -8,7 +8,7 @@ import { useData } from "../context/DataContext";
 
 export default function Layout({ children }) {
   const location = useLocation();
-  const { theme, toggle } = useTheme();
+  useTheme();
   const { publicLoading } = useData();
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function Layout({ children }) {
   return (
     <>
       <a href="#main" className="skip-link">Skip to main content</a>
-      <Navbar theme={theme} onToggleTheme={toggle} />
+      <Navbar />
       <main id="main">{children}</main>
       <Footer />
       <ChatWidget />

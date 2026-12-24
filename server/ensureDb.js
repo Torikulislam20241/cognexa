@@ -48,16 +48,18 @@ async function runSeedIfNeeded() {
       await query(
         `INSERT INTO team_members (
           slug, name, role_title, group_name, membership_tier, badge, affiliation,
-          sub_lab, wing_name, wing_role, is_advisor, is_ethics_member, ethics_role,
-          is_hr_member, hr_role, photo_url, quote, bio, interests, department_slugs, links, sort_order
+          sub_lab, wing_name, wing_role, is_advisor, is_academic_fellow, academic_appointment,
+          is_ethics_member, ethics_role, is_hr_member, hr_role, photo_url, quote, bio,
+          interests, department_slugs, links, sort_order
         ) VALUES (
-          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18::jsonb,$19::jsonb,$20::jsonb,$21::jsonb,$22
+          $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20::jsonb,$21::jsonb,$22::jsonb,$23::jsonb,$24
         ) ON CONFLICT (slug) DO NOTHING`,
         [
           m.slug, m.name, m.role_title, m.group_name, m.membership_tier, m.badge,
-          m.affiliation, m.sub_lab, m.wing_name, m.wing_role, m.is_advisor,
-          m.is_ethics_member, m.ethics_role, m.is_hr_member, m.hr_role, m.photo_url,
-          m.quote, JSON.stringify(m.bio), JSON.stringify(m.interests),
+          m.affiliation, m.sub_lab, m.wing_name, m.wing_role, Boolean(m.is_advisor),
+          Boolean(m.is_academic_fellow), m.academic_appointment || "",
+          Boolean(m.is_ethics_member), m.ethics_role, Boolean(m.is_hr_member), m.hr_role,
+          m.photo_url, m.quote, JSON.stringify(m.bio), JSON.stringify(m.interests),
           JSON.stringify(m.department_slugs), JSON.stringify(m.links), m.sort_order,
         ]
       );

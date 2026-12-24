@@ -1,212 +1,188 @@
 import { useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, ExternalLink, Search, SlidersHorizontal } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, BookOpen, ExternalLink, Minus, Plus } from "lucide-react";
 import usePageMeta from "../hooks/usePageMeta";
 import { useData } from "../context/DataContext";
 
+const DEFAULT_PUBLICATION_YEARS = [2026, 2025];
+
+const PUB_CATEGORIES = [
+  { key: "JOURNAL", label: "Journal Papers" },
+  { key: "BOOK_CHAPTER", label: "Book Chapters" },
+  { key: "CONFERENCE", label: "Conference Papers" },
+];
+
+function normalizeCategory(pubType = "") {
+  const upper = String(pubType).toUpperCase().trim();
+  if (upper.includes("BOOK")) return "BOOK_CHAPTER";
+  if (upper.includes("CONF") || upper.includes("PROC")) return "CONFERENCE";
+  if (upper.includes("PATENT")) return "PATENT";
+  return "JOURNAL";
+}
+
+function formatAuthors(authors = []) {
+  const list = Array.isArray(authors) ? authors.filter(Boolean) : [];
+  if (list.length === 0) return "CIKI Lab Researchers";
+  if (list.length === 1) return list[0];
+  if (list.length === 2) return `${list[0]} and ${list[1]}`;
+  return `${list.slice(0, -1).join(", ")}, and ${list[list.length - 1]}`;
+}
+
 export function PublicationsPage() {
-  const { publications, departments, members, stats, publicLoading } = useData();
-  const [searchParams, setSearchParams] = useSearchParams();
-  usePageMeta("Publications & Achievements", "Browse CIKI Lab peer-reviewed papers, book chapters, and patents.");
-
-  const initialType = searchParams.get("type") || "ALL";
-  const initialPerson = searchParams.get("person") || "ALL";
-
-  const [queryText, setQueryText] = useState("");
-  const [typeFilter, setTypeFilter] = useState(initialType);
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [deptFilter, setDeptFilter] = useState("ALL");
-  const [yearFilter, setYearFilter] = useState("ALL");
-  const [personFilter, setPersonFilter] = useState(initialPerson);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const { publications, publicLoading } = useData();
+  usePageMeta(
+    "Publications",
+    "Peer-reviewed journal articles, book chapters, and conference papers by CIKI Lab researchers."
+  );
 
   const years = useMemo(() => {
-    return [...new Set(publications.map((p) => p.year))].sort((a, b) => b - a);
+    const dbYears = publications
+      .map((p) => Number(p.year))
+      .filter((y) => Number.isFinite(y) && y > 0);
+    return Array.from(new Set([...DEFAULT_PUBLICATION_YEARS, ...dbYears])).sort((a, b) => b - a);
   }, [publications]);
 
-  const filtered = useMemo(() => {
-    const q = queryText.trim().toLowerCase();
-    return publications.filter((p) => {
-      if (typeFilter !== "ALL" && p.pub_type !== typeFilter) return false;
-      if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
-      if (yearFilter !== "ALL" && String(p.year) !== String(yearFilter)) return false;
-      if (deptFilter !== "ALL" && !(p.department_slugs || []).includes(deptFilter)) return false;
-      if (personFilter !== "ALL" && !(p.author_slugs || []).includes(personFilter)) return false;
-      if (q) {
-        const hay = `${p.title} ${p.venue} ${(p.authors || []).join(" ")} ${p.abstract || ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [publications, queryText, typeFilter, statusFilter, yearFilter, deptFilter, personFilter]);
+  const [openYears, setOpenYears] = useState(() => ({ 2026: true }));
+  const [activeTabByYear, setActiveTabByYear] = useState({});
 
-  const clearAll = () => {
-    setQueryText("");
-    setTypeFilter("ALL");
-    setStatusFilter("ALL");
-    setDeptFilter("ALL");
-    setYearFilter("ALL");
-    setPersonFilter("ALL");
-    setSearchParams({});
+  const toggleYear = (yr) => {
+    setOpenYears((prev) => ({ ...prev, [yr]: !prev[yr] }));
   };
 
-  const selectedPerson = members.find((m) => m.slug === personFilter);
+  const getTab = (yr) => activeTabByYear[yr] || "JOURNAL";
+  const setTab = (yr, key) => {
+    setActiveTabByYear((prev) => ({ ...prev, [yr]: key }));
+  };
 
   return (
     <>
       <section className="page-header">
         <div className="site-container">
-          <span className="eyebrow">Research Outputs</span>
-          <h1>Publications &amp; Patents</h1>
+          <span className="eyebrow">Scholarly Output</span>
+          <h1>Publications</h1>
           <p className="section-lead">
-            Explore peer-reviewed journal articles, conference proceedings, book chapters, and patent filings across CIKI Lab research areas.
+            Explore peer-reviewed journal articles, book chapters, and conference papers from CIKI Lab researchers and international collaborators.
           </p>
-
-          {/* AIRIL 4-KPI Summary Strip */}
-          <div className="grid-4" style={{ marginTop: "1.75rem" }}>
-            <div className="card" style={{ padding: "1.1rem 1.25rem" }}>
-              <strong style={{ fontSize: "1.75rem", color: "var(--primary)", fontFamily: "var(--font-display)" }}>
-                {stats.totalPublications || publications.length}
-              </strong>
-              <div className="muted" style={{ fontSize: "0.82rem" }}>Total Publications</div>
-            </div>
-            <div className="card" style={{ padding: "1.1rem 1.25rem" }}>
-              <strong style={{ fontSize: "1.75rem", color: "var(--emerald)", fontFamily: "var(--font-display)" }}>
-                {stats.totalCitations || 0}
-              </strong>
-              <div className="muted" style={{ fontSize: "0.82rem" }}>Total Citations</div>
-            </div>
-            <div className="card" style={{ padding: "1.1rem 1.25rem" }}>
-              <strong style={{ fontSize: "1.75rem", color: "var(--primary)", fontFamily: "var(--font-display)" }}>
-                {stats.yearsActive || years.length}
-              </strong>
-              <div className="muted" style={{ fontSize: "0.82rem" }}>Years Active</div>
-            </div>
-            <div className="card" style={{ padding: "1.1rem 1.25rem" }}>
-              <strong style={{ fontSize: "1.75rem", color: "var(--mint)", fontFamily: "var(--font-display)" }}>
-                {stats.latestYear || years[0] || 2026}
-              </strong>
-              <div className="muted" style={{ fontSize: "0.82rem" }}>Latest Research</div>
-            </div>
-          </div>
         </div>
       </section>
 
       <section className="band">
         <div className="site-container">
-          <div className="filter-bar">
-            <div style={{ position: "relative", flex: "1 1 280px" }}>
-              <Search size={16} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "var(--text-dim)" }} />
-              <input
-                className="input"
-                style={{ paddingLeft: "2.35rem" }}
-                value={queryText}
-                onChange={(e) => setQueryText(e.target.value)}
-                placeholder="Search publications, authors, or venues..."
-              />
+          <div className="section-head--center" style={{ marginBottom: "2rem" }}>
+            <h2 className="amirl-pub-heading">
+              <span>PUBLISHED </span>
+              <span className="amirl-heading-accent">ARTICLES</span>
+            </h2>
+            <div className="amirl-rule-dot" aria-hidden="true">
+              <span />
             </div>
-
-            <select
-              className="select"
-              style={{ width: "auto", minWidth: 140 }}
-              value={yearFilter}
-              onChange={(e) => setYearFilter(e.target.value)}
-              aria-label="Filter by year"
-            >
-              <option value="ALL">All Years</option>
-              {years.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setFiltersOpen((v) => !v)}>
-              <SlidersHorizontal size={15} /> {filtersOpen ? "Hide Filters" : "More Filters"}
-            </button>
-
-            {(typeFilter !== "ALL" || statusFilter !== "ALL" || deptFilter !== "ALL" || yearFilter !== "ALL" || personFilter !== "ALL" || queryText) && (
-              <button type="button" className="btn btn--ghost btn--sm" onClick={clearAll}>Clear</button>
-            )}
           </div>
 
-          {selectedPerson && (
-            <div className="badge" style={{ marginBottom: "1.25rem" }}>
-              Filtered by author: {selectedPerson.name}
-            </div>
-          )}
-
-          {filtersOpen && (
-            <div className="card" style={{ marginBottom: "1.5rem", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.9rem" }}>
-              <div>
-                <label className="muted" style={{ fontSize: "0.76rem", display: "block", marginBottom: 4 }}>Output Type</label>
-                <select className="select" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-                  <option value="ALL">All Types</option>
-                  <option value="JOURNAL">Journal Articles</option>
-                  <option value="CONFERENCE">Conference Papers</option>
-                  <option value="BOOK_CHAPTER">Book Chapters</option>
-                  <option value="PATENT">Patents</option>
-                </select>
-              </div>
-              <div>
-                <label className="muted" style={{ fontSize: "0.76rem", display: "block", marginBottom: 4 }}>Publication Status</label>
-                <select className="select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                  <option value="ALL">All Statuses</option>
-                  <option value="Published online">Published online</option>
-                  <option value="Published">Published</option>
-                  <option value="Accepted">Accepted</option>
-                  <option value="Under review">Under review</option>
-                  <option value="Filed">Filed</option>
-                </select>
-              </div>
-              <div>
-                <label className="muted" style={{ fontSize: "0.76rem", display: "block", marginBottom: 4 }}>Department</label>
-                <select className="select" value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
-                  <option value="ALL">All Departments</option>
-                  {departments.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="muted" style={{ fontSize: "0.76rem", display: "block", marginBottom: 4 }}>Researcher</label>
-                <select className="select" value={personFilter} onChange={(e) => setPersonFilter(e.target.value)}>
-                  <option value="ALL">All Authors</option>
-                  {members.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
-                </select>
-              </div>
-            </div>
-          )}
-
-          {publicLoading && publications.length === 0 ? (
-            <div className="card" style={{ textAlign: "center", padding: "3rem" }}>
-              <p className="muted" style={{ margin: 0 }}>Loading publications...</p>
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="card" style={{ textAlign: "center", padding: "3rem" }}>
-              <p className="muted" style={{ marginBottom: "1rem" }}>No research outputs matched your filters.</p>
-              <button type="button" className="btn btn--primary btn--sm" onClick={clearAll}>Reset Filters</button>
+          {publicLoading ? (
+            <div className="card" style={{ padding: "2rem", textAlign: "center" }}>
+              Loading publications archive...
             </div>
           ) : (
-            <div className="grid-3">
-              {filtered.map((p) => (
-                <article key={p.slug} className="card card--accent-top" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "0.85rem" }}>
-                  <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.6rem" }}>
-                      <span className="badge">{p.year} · {p.pub_type.replace("_", " ")}</span>
-                      <span className="badge badge--emerald">{p.status}</span>
-                    </div>
-                    <h3 style={{ fontSize: "1.08rem", lineHeight: 1.35, marginBottom: "0.5rem" }}>
-                      <Link to={`/achievements/${p.slug}`} style={{ color: "inherit" }}>{p.title}</Link>
-                    </h3>
-                    <p className="muted" style={{ fontSize: "0.84rem", marginBottom: "0.35rem" }}>
-                      {(p.authors || []).join(", ")}
-                    </p>
-                    <small className="muted">{p.venue}</small>
-                  </div>
+            <div className="amirl-pub-accordions">
+              {years.map((yr) => {
+                const yearItems = publications.filter((p) => Number(p.year) === yr);
+                const hasPatents = yearItems.some((p) => normalizeCategory(p.pub_type) === "PATENT");
+                const tabs = hasPatents
+                  ? [...PUB_CATEGORIES, { key: "PATENT", label: "Patents" }]
+                  : PUB_CATEGORIES;
+                const activeKey = tabs.some((t) => t.key === getTab(yr)) ? getTab(yr) : "JOURNAL";
+                const visibleItems = yearItems.filter(
+                  (p) => normalizeCategory(p.pub_type) === activeKey
+                );
+                const isOpen = Boolean(openYears[yr]);
 
-                  <div style={{ paddingTop: "0.8rem", borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span className="badge badge--muted">{p.citations || 0} citations</span>
-                    <Link to={`/achievements/${p.slug}`} className="btn--link" style={{ fontSize: "0.84rem" }}>
-                      View Paper Details
-                    </Link>
+                return (
+                  <div key={yr} className={`amirl-pub-year${isOpen ? " is-open" : ""}`}>
+                    <button
+                      type="button"
+                      className="amirl-pub-year__head"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleYear(yr)}
+                    >
+                      <span>{yr}</span>
+                      <span className="amirl-pub-year__icon" aria-hidden="true">
+                        {isOpen ? <Minus size={18} /> : <Plus size={18} />}
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div className="amirl-pub-panel">
+                        <div className="amirl-pub-tabs" role="tablist" aria-label={`${yr} publication categories`}>
+                          {tabs.map((tab) => {
+                            const count = yearItems.filter(
+                              (p) => normalizeCategory(p.pub_type) === tab.key
+                            ).length;
+                            const active = activeKey === tab.key;
+                            return (
+                              <button
+                                key={tab.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                className={`amirl-pub-tab${active ? " is-active" : ""}`}
+                                onClick={() => setTab(yr, tab.key)}
+                              >
+                                <span>{tab.label}</span>
+                                {count > 0 && <span className="amirl-pub-tab__count">{count}</span>}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="amirl-pub-body" role="tabpanel">
+                          {visibleItems.length > 0 ? (
+                            <ol className="amirl-pub-list">
+                              {visibleItems.map((p) => (
+                                <li key={p.slug} className="amirl-pub-item">
+                                  <div className="amirl-pub-item__citation">
+                                    <span>{formatAuthors(p.authors)} ({p.year}). </span>
+                                    <Link to={`/publications/${p.slug}`} className="amirl-pub-item__title">
+                                      {p.title}
+                                    </Link>
+                                    {p.venue && (
+                                      <span className="amirl-pub-item__venue">. <em>{p.venue}</em>.</span>
+                                    )}
+                                  </div>
+                                  <div className="amirl-pub-item__meta">
+                                    {p.status && (
+                                      <span className={`badge ${p.status === "Published online" ? "badge--emerald" : "badge--muted"}`}>
+                                        {p.status}
+                                      </span>
+                                    )}
+                                    {Number(p.citations) > 0 && (
+                                      <span className="badge badge--muted">{p.citations} citations</span>
+                                    )}
+                                    <Link to={`/publications/${p.slug}`} className="btn--link amirl-pub-item__link">
+                                      Abstract &amp; Details
+                                    </Link>
+                                    {p.doi_url && (
+                                      <a
+                                        href={p.doi_url}
+                                        target="_blank"
+                                        rel="noreferrer noopener"
+                                        className="btn--link amirl-pub-item__link"
+                                      >
+                                        View Paper <ExternalLink size={13} />
+                                      </a>
+                                    )}
+                                  </div>
+                                </li>
+                              ))}
+                            </ol>
+                          ) : (
+                            <p className="amirl-pub-empty">No publications in this category.</p>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

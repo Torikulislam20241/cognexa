@@ -1,17 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-// Official CIKI Ivory light theme is default; supports toggling to dark charcoal.
+// Site is permanently locked to the official CIKI Ivory light theme.
 export function useTheme() {
-  const [theme, setTheme] = useState(() => {
-    if (typeof window === "undefined") return "light";
-    return localStorage.getItem("ciki-theme") || "light";
-  });
-
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("ciki-theme", theme);
-  }, [theme]);
+    document.documentElement.setAttribute("data-theme", "light");
+    try {
+      localStorage.removeItem("ciki-theme");
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
 
-  const toggle = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
-  return { theme, toggle };
+  return { theme: "light", toggle: () => {} };
 }

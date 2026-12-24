@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, Moon, Shield, Sun, X } from "lucide-react";
+import { ChevronDown, Menu, Shield, X } from "lucide-react";
 import { useData } from "../context/DataContext";
 import BrandLogo from "./BrandLogo";
 
@@ -13,23 +13,35 @@ const MAIN_LINKS = [
   { to: "/join", label: "Join CIKI Lab" },
 ];
 
-export default function Navbar({ theme, onToggleTheme }) {
+const TEAM_SUBLINKS = [
+  { to: "/advisory-board", label: "Advisory Board", desc: "External scholars and strategic mentors" },
+  { to: "/faculty-fellow", label: "Faculty Fellow", desc: "University faculty Fellows of CIKI Lab" },
+  { to: "/team", label: "Research Team", desc: "Investigators, associates, and trainees" },
+];
+
+export default function Navbar() {
   const { user } = useData();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [teamOpen, setTeamOpen] = useState(false);
   const location = useLocation();
   const headerRef = useRef(null);
   const toggleBtnRef = useRef(null);
+  const isTeamRouteActive = ["/team", "/members", "/advisory-board", "/advisory-panel", "/faculty-fellow"].some((prefix) =>
+    location.pathname.startsWith(prefix)
+  );
 
   useEffect(() => {
     setMenuOpen(false);
+    setTeamOpen(false);
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!menuOpen && !teamOpen) return undefined;
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
+        setTeamOpen(false);
         toggleBtnRef.current?.focus();
       }
     };
@@ -37,6 +49,7 @@ export default function Navbar({ theme, onToggleTheme }) {
     const handlePointerDown = (e) => {
       if (headerRef.current && !headerRef.current.contains(e.target)) {
         setMenuOpen(false);
+        setTeamOpen(false);
       }
     };
 
@@ -46,51 +59,73 @@ export default function Navbar({ theme, onToggleTheme }) {
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("mousedown", handlePointerDown);
     };
-  }, [menuOpen]);
+  }, [menuOpen, teamOpen]);
 
   return (
     <header className="topbar" ref={headerRef}>
       <nav className="site-container nav-inner" aria-label="Primary navigation">
         <Link to="/" className="brand ciki-brand-link" aria-label="CIKI Lab home">
-          <BrandLogo variant="auto" compactOnMobile showDarkSubtitle showLabel={false} height={42} className="ciki-header-logo" />
+          <BrandLogo variant="primary" compactOnMobile showDarkSubtitle={false} showLabel={false} height={42} className="ciki-header-logo" />
         </Link>
 
         <ul className="nav-links">
-          {MAIN_LINKS.map((item) => (
-            <li key={item.to}>
-              <NavLink
-                to={item.to}
-                end={Boolean(item.end)}
-                className={({ isActive }) =>
-                  `nav-link${item.to === "/join" ? " nav-link--join" : ""}${isActive ? " active" : ""}`
-                }
+          {MAIN_LINKS.map((item) =>
+            item.to === "/team" ? (
+              <li
+                key={item.to}
+                className={`nav-dropdown${teamOpen ? " open" : ""}`}
+                onMouseEnter={() => setTeamOpen(true)}
+                onMouseLeave={() => setTeamOpen(false)}
               >
-                {item.label}
-              </NavLink>
-            </li>
-          ))}
+                <button
+                  type="button"
+                  className={`nav-link nav-link--dropdown${isTeamRouteActive ? " active" : ""}`}
+                  aria-expanded={teamOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setTeamOpen((prev) => !prev)}
+                >
+                  Team <ChevronDown size={14} className="nav-dropdown__chev" />
+                </button>
+                {teamOpen && (
+                  <div className="nav-dropdown__menu" role="menu" aria-label="Team sections">
+                    {TEAM_SUBLINKS.map((sub) => (
+                      <NavLink
+                        key={sub.to}
+                        to={sub.to}
+                        end={sub.to === "/team"}
+                        role="menuitem"
+                        className={({ isActive }) => `nav-dropdown__item${isActive ? " active" : ""}`}
+                        onClick={() => setTeamOpen(false)}
+                      >
+                        <span className="nav-dropdown__label">{sub.label}</span>
+                        <span className="nav-dropdown__desc">{sub.desc}</span>
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ) : (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={Boolean(item.end)}
+                  className={({ isActive }) =>
+                    `nav-link${item.to === "/join" ? " nav-link--join" : ""}${isActive ? " active" : ""}`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            )
+          )}
         </ul>
 
         <div className="nav-tools">
-          <button
-            type="button"
-            className="icon-pill"
-            onClick={onToggleTheme}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          >
-            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-
-          <Link to={user ? "/portal" : "/login"} className="btn btn--primary btn--sm nav-signin-btn">
-            {user ? (
-              <>
-                <Shield size={15} /> Portal
-              </>
-            ) : (
-              "Sign In"
-            )}
-          </Link>
+          {user && (
+            <Link to="/portal" className="btn btn--primary btn--sm nav-signin-btn">
+              <Shield size={15} /> Portal
+            </Link>
+          )}
 
           <button
             ref={toggleBtnRef}
@@ -120,29 +155,54 @@ export default function Navbar({ theme, onToggleTheme }) {
         <div id="mobile-header-menu" className="mobile-header-dropdown" role="region" aria-label="Mobile menu">
           <div className="site-container">
             <ul className="mobile-header-dropdown__list">
-              {MAIN_LINKS.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={Boolean(item.end)}
-                    className={({ isActive }) =>
-                      `mobile-header-dropdown__link${item.to === "/join" ? " is-join" : ""}${isActive ? " active" : ""}`
-                    }
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
+              {MAIN_LINKS.map((item) =>
+                item.to === "/team" ? (
+                  <li key={item.to}>
+                    <div className="mobile-header-dropdown__group">
+                      <span className="mobile-header-dropdown__group-label">Team</span>
+                      <div className="mobile-header-dropdown__sublist">
+                        {TEAM_SUBLINKS.map((sub) => (
+                          <NavLink
+                            key={sub.to}
+                            to={sub.to}
+                            end={sub.to === "/team"}
+                            className={({ isActive }) =>
+                              `mobile-header-dropdown__link mobile-header-dropdown__sublink${isActive ? " active" : ""}`
+                            }
+                            onClick={() => setMenuOpen(false)}
+                          >
+                            {sub.label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    </div>
+                  </li>
+                ) : (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      end={Boolean(item.end)}
+                      className={({ isActive }) =>
+                        `mobile-header-dropdown__link${item.to === "/join" ? " is-join" : ""}${isActive ? " active" : ""}`
+                      }
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                )
+              )}
             </ul>
             <div className="mobile-header-dropdown__foot">
-              <Link
-                to={user ? "/portal" : "/login"}
-                className="btn btn--primary btn--sm"
-                onClick={() => setMenuOpen(false)}
-              >
-                {user ? `Portal (${user.role})` : "Sign In"}
-              </Link>
+              {user ? (
+                <Link
+                  to="/portal"
+                  className="btn btn--primary btn--sm"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {`Portal (${user.role})`}
+                </Link>
+              ) : <span />}
               <button
                 type="button"
                 className="btn btn--ghost btn--sm"

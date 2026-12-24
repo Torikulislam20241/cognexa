@@ -67,19 +67,20 @@ export default function Footer() {
             <li><Link to="/research">Research Overview</Link></li>
             <li><Link to="/research/departments">Research Areas</Link></li>
             <li><Link to="/publications">Publications &amp; Patents</Link></li>
-            <li><Link to="/advisory-panel">Advisory Board</Link></li>
-            <li><Link to="/team#executive-members">Executive Members</Link></li>
-            <li><Link to="/team#academic-members">Academic Members</Link></li>
-            <li><Link to="/team#research-team">Research Team</Link></li>
+            <li><Link to="/advisory-board">Advisory Board</Link></li>
+            <li><Link to="/faculty-fellow">Faculty Fellow</Link></li>
+            <li><Link to="/team">Research Team</Link></li>
             <li><Link to="/news">News &amp; Events</Link></li>
             <li><Link to="/gallery">Photo Gallery</Link></li>
             <li><Link to="/join">Join CIKI Lab</Link></li>
             <li><Link to="/join#membership-structure">Membership Structure</Link></li>
-            <li>
-              <Link to={user ? "/portal" : "/login"} style={{ color: "#8faaa1", fontWeight: 600 }}>
-                {user ? "Workspace Portal" : "Sign In"} <ArrowUpRight size={13} style={{ display: "inline" }} />
-              </Link>
-            </li>
+            {user && (
+              <li>
+                <Link to="/portal" style={{ color: "#8faaa1", fontWeight: 600 }}>
+                  Workspace Portal <ArrowUpRight size={13} style={{ display: "inline" }} />
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
       </div>
@@ -92,9 +93,11 @@ export default function Footer() {
               {s.label}
             </a>
           ))}
-          <Link to={user ? "/portal" : "/login"} style={{ color: "#8faaa1" }}>
-            {user ? "Portal" : "Member Sign In"} ↗
-          </Link>
+          {user && (
+            <Link to="/portal" style={{ color: "#8faaa1" }}>
+              Portal ↗
+            </Link>
+          )}
         </div>
       </div>
     </footer>

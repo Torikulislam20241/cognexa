@@ -18,25 +18,19 @@ const TEAM_GROUPS = [
   {
     title: "Advisory Board",
     sub: "External scholars and clinical mentors providing strategic review",
-    to: "/advisory-panel",
+    to: "/advisory-board",
     icon: GraduationCap,
   },
   {
-    title: "Executive Members",
-    sub: "Lab leadership overseeing governance and scientific policy",
-    to: "/team#executive-members",
-    icon: Shield,
-  },
-  {
-    title: "Academic Members",
+    title: "Faculty Fellow",
     sub: "University faculty appointed as Fellow, CIKI Lab",
-    to: "/team#academic-members",
+    to: "/faculty-fellow",
     icon: Award,
   },
   {
     title: "Research Team",
     sub: "Investigators, senior researchers, associates, and trainees",
-    to: "/team#research-team",
+    to: "/team",
     icon: Users,
   },
 ];
@@ -176,7 +170,7 @@ export default function Home() {
               Our Team
             </h2>
             <p className="muted" style={{ margin: "0.45rem auto 0", fontSize: "0.96rem" }}>
-              Explore our governance, faculty fellows, advisory mentors, and active researchers across four clear groups.
+              Explore our advisory mentors, faculty fellows, and active researchers across three clear groups.
             </p>
             <div className="amirl-rule-dot" aria-hidden="true">
               <span />

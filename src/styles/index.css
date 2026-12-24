@@ -91,8 +91,7 @@
 
 @media (max-width: 1023px) {
   :root,
-  :root[data-theme="light"],
-  :root[data-theme="dark"] {
+  :root[data-theme="light"] {
     --nav-height: 64px;
   }
 }
@@ -1300,14 +1299,6 @@ button, input, select, textarea { font-family: inherit; }
   background-size: 100% 100%, 100% 100%, 24px 24px;
   color: #0f1b2d;
 }
-:root[data-theme="dark"] .erp-login-page {
-  background-color: #070e10;
-  background-image:
-    radial-gradient(circle at 18% 22%, rgba(20, 184, 166, 0.16), transparent 45%),
-    radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.14), transparent 45%),
-    radial-gradient(rgba(45, 212, 191, 0.11) 1px, transparent 1px);
-  color: var(--text);
-}
 
 .erp-login-grid {
   width: 100%;
@@ -2479,13 +2470,252 @@ textarea:focus-visible {
 }
 
 /* Offset hash scroll targets below sticky header */
-#executive-members,
 #academic-members,
 #research-team,
 #open-positions,
 #membership-structure,
 #application-form {
   scroll-margin-top: calc(var(--nav-height) + 20px);
+}
+
+/* Desktop Team Dropdown & Mobile Nested Team Links */
+.nav-dropdown {
+  position: relative;
+}
+.nav-link--dropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+.nav-dropdown__chev {
+  transition: transform 0.16s ease;
+}
+.nav-dropdown.open .nav-dropdown__chev {
+  transform: rotate(180deg);
+}
+.nav-dropdown__menu {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  min-width: 268px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  padding: 0.45rem;
+  box-shadow: 0 18px 40px -16px rgba(31, 42, 46, 0.22);
+  display: grid;
+  gap: 0.2rem;
+  z-index: 90;
+}
+.nav-dropdown__item {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.62rem 0.82rem;
+  border-radius: 0.6rem;
+  color: var(--text);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.nav-dropdown__item:hover,
+.nav-dropdown__item.active {
+  background: rgba(47, 107, 99, 0.09);
+  color: var(--primary);
+}
+.nav-dropdown__label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.nav-dropdown__desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.mobile-header-dropdown__group {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 0.65rem;
+  background: rgba(47, 107, 99, 0.04);
+}
+.mobile-header-dropdown__group-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  padding: 0.15rem 0.55rem 0;
+}
+.mobile-header-dropdown__sublist {
+  display: grid;
+  gap: 0.15rem;
+}
+.mobile-header-dropdown__sublink {
+  padding-left: 0.85rem !important;
+  font-size: 0.9rem !important;
+}
+
+/* AMIR-inspired Publications Accordions & Category Tabs */
+.amirl-pub-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.7vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin: 0;
+  color: #1f2a2e;
+}
+.amirl-heading-accent {
+  color: #2f6b63;
+}
+.amirl-pub-accordions {
+  display: grid;
+  gap: 0.75rem;
+}
+.amirl-pub-year {
+  border-radius: 0.45rem;
+  overflow: hidden;
+  border: 1px solid #d9e0dd;
+  background: #ffffff;
+}
+.amirl-pub-year__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.35rem;
+  background: #2f6b63;
+  color: #ffffff;
+  border: none;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.amirl-pub-year__head:hover {
+  background: #245750;
+}
+.amirl-pub-year__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.92;
+}
+.amirl-pub-panel {
+  background: #ffffff;
+}
+.amirl-pub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.85rem 1.25rem 0;
+  border-bottom: 1px solid #e4e8e6;
+  background: #fafaf8;
+}
+.amirl-pub-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 0.45rem 0.45rem 0 0;
+  background: transparent;
+  color: #4f5e62;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.amirl-pub-tab:hover {
+  color: #1f2a2e;
+  background: rgba(47, 107, 99, 0.06);
+}
+.amirl-pub-tab.is-active {
+  background: #2f6b63;
+  color: #ffffff;
+  border-color: #2f6b63;
+}
+.amirl-pub-tab__count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(47, 107, 99, 0.14);
+  color: #2f6b63;
+}
+.amirl-pub-tab.is-active .amirl-pub-tab__count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.amirl-pub-body {
+  padding: 1.35rem 1.5rem 1.5rem;
+}
+.amirl-pub-list {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 1.05rem;
+}
+.amirl-pub-item {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #ecefe9;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: #1f2a2e;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.amirl-pub-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.amirl-pub-item__title {
+  color: #1f2a2e;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(47, 107, 99, 0.35);
+  text-underline-offset: 3px;
+}
+.amirl-pub-item__title:hover {
+  color: #2f6b63;
+  text-decoration-color: #2f6b63;
+}
+.amirl-pub-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+}
+.amirl-pub-item__link {
+  font-size: 0.82rem;
+}
+.amirl-pub-empty {
+  margin: 0.25rem 0;
+  color: #5e6d71;
+  font-size: 0.92rem;
+}
+@media (max-width: 767px) {
+  .amirl-pub-year__head {
+    padding: 0.78rem 1rem;
+  }
+  .amirl-pub-tabs {
+    padding: 0.7rem 0.75rem 0;
+  }
+  .amirl-pub-tab {
+    padding: 0.52rem 0.78rem;
+    font-size: 0.82rem;
+  }
+  .amirl-pub-body {
+    padding: 1rem 0.95rem 1.15rem;
+  }
+  .amirl-pub-list {
+    padding-left: 1.2rem;
+  }
 }
 
 /* Compact 2x2 hero snapshot + compact chat button on mobile phones */

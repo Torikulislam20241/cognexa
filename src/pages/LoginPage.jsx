@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, Moon, ShieldCheck, Sun } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import usePageMeta from "../hooks/usePageMeta";
 import { useData } from "../context/DataContext";
 import { useTheme } from "../hooks/useTheme";
@@ -8,7 +8,7 @@ import BrandLogo from "../components/BrandLogo";
 
 export default function LoginPage() {
   const { user, login, site } = useData();
-  const { theme, toggle } = useTheme();
+  useTheme();
   const navigate = useNavigate();
   usePageMeta("Sign In", `Workspace sign in — ${site.fullName || "CIKI Lab"}`);
 
@@ -38,16 +38,6 @@ export default function LoginPage() {
 
   return (
     <div className="erp-login-page">
-      <div style={{ position: "fixed", top: "1.25rem", right: "1.25rem", display: "flex", gap: "0.6rem", zIndex: 20 }}>
-        <button
-          type="button"
-          className="icon-pill"
-          onClick={toggle}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        >
-          {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
-      </div>
 
       <div className="erp-login-grid">
         {/* Left Column: Official CIKI Lab Brand Identity */}
