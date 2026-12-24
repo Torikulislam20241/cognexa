@@ -26,6 +26,7 @@ export default function Navbar() {
   const location = useLocation();
   const headerRef = useRef(null);
   const toggleBtnRef = useRef(null);
+  const teamHoverOpenAtRef = useRef(0);
   const isTeamRouteActive = ["/team", "/members", "/advisory-board", "/advisory-panel", "/faculty-fellow"].some((prefix) =>
     location.pathname.startsWith(prefix)
   );
@@ -74,7 +75,10 @@ export default function Navbar() {
               <li
                 key={item.to}
                 className={`nav-team-dropdown${teamOpen ? " open" : ""}`}
-                onMouseEnter={() => setTeamOpen(true)}
+                onMouseEnter={() => {
+                  if (!teamOpen) teamHoverOpenAtRef.current = Date.now();
+                  setTeamOpen(true);
+                }}
                 onMouseLeave={() => setTeamOpen(false)}
               >
                 <button
@@ -82,7 +86,13 @@ export default function Navbar() {
                   className={`nav-link nav-link--dropdown${isTeamRouteActive ? " active" : ""}`}
                   aria-expanded={teamOpen}
                   aria-haspopup="menu"
-                  onClick={() => setTeamOpen((prev) => !prev)}
+                  onClick={() => {
+                    if (Date.now() - teamHoverOpenAtRef.current < 350) {
+                      setTeamOpen(true);
+                      return;
+                    }
+                    setTeamOpen((prev) => !prev);
+                  }}
                 >
                   Team <ChevronDown size={14} className="nav-team-dropdown__chev" />
                 </button>
