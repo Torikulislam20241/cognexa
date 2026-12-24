@@ -52,6 +52,10 @@ export default function Home() {
     publications.find((p) => (p.slug || "").includes("coins") || (p.title || "").toLowerCase().includes("coins")) ||
     publications.find((p) => p.doi_url) ||
     publications[0];
+  const founder =
+    members.find((m) => m.slug === "ishtiak-al-mamoon") ||
+    members.find((m) => (m.wing_role || "").toLowerCase().includes("principal advisor")) ||
+    members.find((m) => m.is_advisor);
   const latestNews = newsEvents[0];
   const openPositionsCount = positions.filter((p) => p.status === "Open").length;
   const collaborators = site.advisorUniversities || [];
@@ -115,8 +119,56 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3 — OUR TEAM (AMIR.ORG CLEAN ICON + TITLE LIST) */}
-      <section className="band band--alt">
+      {/* 3 — FOUNDER & PRINCIPAL ADVISOR SHORT PROFILE (BEFORE OUR TEAM) */}
+      {founder && (
+        <section id="founder" className="band band--alt">
+          <div className="site-container">
+            <div className="amirl-founder-box">
+              <img
+                src={founder.photo_url || "/assets/img/team/placeholder.svg"}
+                alt={founder.name}
+                width="260"
+                height="260"
+                className="amirl-founder-photo"
+                onError={(e) => {
+                  e.currentTarget.src = "/assets/img/team/placeholder.svg";
+                }}
+              />
+              <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+                <span className="eyebrow" style={{ marginBottom: 0 }}>
+                  Founder &amp; Principal Advisor
+                </span>
+                <h2 className="section-title" style={{ fontSize: "clamp(1.65rem, 2.8vw, 2.15rem)", margin: 0 }}>
+                  {founder.name}
+                </h2>
+                <p style={{ color: "var(--primary)", fontWeight: 600, fontSize: "0.92rem", margin: 0 }}>
+                  {founder.role_title} · {founder.affiliation}
+                </p>
+                {founder.quote && (
+                  <blockquote className="quote-block" style={{ marginBlock: "0.25rem" }}>
+                    “{founder.quote}”
+                  </blockquote>
+                )}
+                {Array.isArray(founder.bio) && founder.bio[0] && (
+                  <p className="muted" style={{ margin: 0, lineHeight: 1.65, fontSize: "0.95rem" }}>
+                    {founder.bio[0].length > 220
+                      ? `${founder.bio[0].slice(0, 217).trimEnd()}...`
+                      : founder.bio[0]}
+                  </p>
+                )}
+                <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.35rem" }}>
+                  <Link to="/founder" className="btn btn--primary btn--sm">
+                    View Dedicated Profile <ArrowRight size={15} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4 — OUR TEAM (AMIR.ORG CLEAN ICON + TITLE LIST) */}
+      <section className="band">
         <div className="site-container">
           <div className="section-head--center" style={{ marginBottom: "1rem" }}>
             <h2 className="section-title" style={{ fontSize: "clamp(1.75rem, 3vw, 2.3rem)" }}>
@@ -159,8 +211,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4 — RECENT UPDATES (AMIR.ORG 3-TAB SHOWCASE: PUBLICATION / AREAS / NEWS) */}
-      <section className="band">
+      {/* 5 — RECENT UPDATES (AMIR.ORG 3-TAB SHOWCASE: PUBLICATION / AREAS / NEWS) */}
+      <section className="band band--alt">
         <div className="site-container">
           <div className="section-head--center" style={{ marginBottom: "1rem" }}>
             <h2 className="section-title" style={{ fontSize: "clamp(1.75rem, 3vw, 2.3rem)" }}>
@@ -321,9 +373,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5 — COLLABORATED UNIVERSITIES & ADVISORS (AMIR.ORG PARTNERS BAND) */}
+      {/* 6 — COLLABORATED UNIVERSITIES & ADVISORS (AMIR.ORG PARTNERS BAND) */}
       {collaborators.length > 0 && (
-        <section className="band band--alt">
+        <section className="band">
           <div className="site-container">
             <div className="section-head--center" style={{ marginBottom: "1rem" }}>
               <h2 className="section-title" style={{ fontSize: "clamp(1.65rem, 2.8vw, 2.15rem)" }}>

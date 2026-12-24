@@ -21,6 +21,7 @@ import {
 } from "./pages/PublicationsPages";
 import {
   AdvisoryPanelPage,
+  FounderPage,
   MemberProfilePage,
   TeamPage,
 } from "./pages/PeoplePages";
@@ -73,6 +74,7 @@ export default function App() {
               <Route path="/achievements/:slug" element={<PublicationDetailPage />} />
 
               {/* People, Team & Advisory Panel */}
+              <Route path="/founder" element={<FounderPage />} />
               <Route path="/team" element={<TeamPage />} />
               <Route path="/team/:slug" element={<MemberProfilePage />} />
               <Route path="/members" element={<TeamPage />} />
