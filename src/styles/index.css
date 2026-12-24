@@ -1987,28 +1987,53 @@ textarea:focus-visible {
   line-height: 1.35;
 }
 
-/* Founder Spotlight Card before Our Team */
+/* Full-Bleed Architectural Split Founder Card before Our Team */
 .amirl-founder-box {
-  max-width: 1040px;
-  margin-inline: auto;
+  width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: clamp(1.75rem, 3.8vw, 3rem);
+  overflow: hidden;
   box-shadow: var(--shadow);
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: clamp(1.5rem, 3.5vw, 3rem);
-  align-items: center;
+  grid-template-columns: minmax(320px, 0.42fr) minmax(0, 0.58fr);
+  align-items: stretch;
+}
+
+.amirl-founder-media {
+  position: relative;
+  min-height: 410px;
+  background: var(--surface-2);
+  overflow: hidden;
 }
 
 .amirl-founder-photo {
-  width: 260px;
-  height: 260px;
-  border-radius: var(--radius-lg);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border: 2px solid var(--border);
-  box-shadow: var(--shadow);
+  object-position: center 22%;
+  display: block;
+}
+
+.amirl-founder-content {
+  padding: clamp(2rem, 4.2vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.amirl-founder-name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 3.1vw, 2.55rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
 }
 
 @media (max-width: 860px) {
@@ -2020,9 +2045,13 @@ textarea:focus-visible {
   .amirl-about-seal {
     width: 190px;
   }
-  .amirl-founder-photo {
-    width: 190px !important;
-    height: 190px !important;
+  .amirl-founder-media {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    max-height: 320px;
+  }
+  .amirl-founder-content {
+    padding: 1.5rem 1.35rem 1.75rem;
   }
 }
 

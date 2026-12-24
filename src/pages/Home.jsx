@@ -119,50 +119,51 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3 — FOUNDER & PRINCIPAL ADVISOR SHORT PROFILE (BEFORE OUR TEAM) */}
+      {/* 3 — FOUNDER & PRINCIPAL ADVISOR SHORT PROFILE (FULL-BLEED LEFT PORTRAIT) */}
       {founder && (
         <section id="founder" className="band band--alt">
           <div className="site-container">
-            <div className="amirl-founder-box">
-              <img
-                src={founder.photo_url || "/assets/img/team/placeholder.svg"}
-                alt={founder.name}
-                width="260"
-                height="260"
-                className="amirl-founder-photo"
-                onError={(e) => {
-                  e.currentTarget.src = "/assets/img/team/placeholder.svg";
-                }}
-              />
-              <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+            <article className="amirl-founder-box">
+              <div className="amirl-founder-media">
+                <img
+                  src={founder.photo_url || "/assets/img/team/placeholder.svg"}
+                  alt={founder.name}
+                  className="amirl-founder-photo"
+                  onError={(e) => {
+                    e.currentTarget.src = "/assets/img/team/placeholder.svg";
+                  }}
+                />
+              </div>
+              <div className="amirl-founder-content">
                 <span className="eyebrow" style={{ marginBottom: 0 }}>
                   Founder &amp; Principal Advisor
                 </span>
-                <h2 className="section-title" style={{ fontSize: "clamp(1.65rem, 2.8vw, 2.15rem)", margin: 0 }}>
-                  {founder.name}
-                </h2>
-                <p style={{ color: "var(--primary)", fontWeight: 600, fontSize: "0.92rem", margin: 0 }}>
+                <h2 className="amirl-founder-name">{founder.name}</h2>
+                <p style={{ color: "var(--primary)", fontWeight: 600, fontSize: "0.95rem", margin: 0 }}>
                   {founder.role_title} · {founder.affiliation}
                 </p>
                 {founder.quote && (
-                  <blockquote className="quote-block" style={{ marginBlock: "0.25rem" }}>
+                  <blockquote className="quote-block" style={{ marginBlock: "0.25rem", width: "100%" }}>
                     “{founder.quote}”
                   </blockquote>
                 )}
                 {Array.isArray(founder.bio) && founder.bio[0] && (
-                  <p className="muted" style={{ margin: 0, lineHeight: 1.65, fontSize: "0.95rem" }}>
-                    {founder.bio[0].length > 220
-                      ? `${founder.bio[0].slice(0, 220).replace(/\s+\S*$/, "").trimEnd()}...`
+                  <p className="muted" style={{ margin: 0, lineHeight: 1.68, fontSize: "0.96rem", maxWidth: "60ch" }}>
+                    {founder.bio[0].length > 235
+                      ? `${founder.bio[0].slice(0, 235).replace(/\s+\S*$/, "").trimEnd()}...`
                       : founder.bio[0]}
                   </p>
                 )}
-                <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.35rem" }}>
+                <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.45rem" }}>
                   <Link to="/founder" className="btn btn--primary btn--sm">
                     View Dedicated Profile <ArrowRight size={15} />
                   </Link>
+                  <Link to="/about/message" className="btn btn--ghost btn--sm">
+                    Leadership Message
+                  </Link>
                 </div>
               </div>
-            </div>
+            </article>
           </div>
         </section>
       )}
