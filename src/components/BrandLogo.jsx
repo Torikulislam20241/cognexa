@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 /**
  * Shared branding component mapping official CIKI Lab logo variants:
  * - primary: Primary horizontal lockup (1500x385 transparent PNG for ivory/light surfaces)
- * - reversed: Reversed horizontal logo for dark charcoal surfaces
- * - monogram: Official 600x600 square C monogram paired with visible "CIKI Lab"
+ * - reversed: Reversed horizontal logo paired with lab subtitle on dark charcoal surfaces
+ * - monogram: Official 600x600 square C monogram paired with optional "CIKI Lab"
  * - monochrome: Official 1500x385 single-color (#1F2A2E Graphite) lockup
  * - auto: Switches cleanly between primary and reversed based on active theme or explicit surface
  */
@@ -14,6 +14,7 @@ export default function BrandLogo({
   height = 40,
   showLabel = false,
   compactOnMobile = false,
+  showDarkSubtitle = false,
   className = "",
 }) {
   const [docTheme, setDocTheme] = useState(() =>
@@ -74,13 +75,23 @@ export default function BrandLogo({
 
   if (effectiveDark) {
     return (
-      <span className={`brand-lockup ${className}`} style={{ display: "inline-flex", alignItems: "center" }}>
+      <span
+        className={`brand-lockup ciki-dark-lockup ${className}`}
+        style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem" }}
+      >
         <img
           src="/brand/ciki-wordmark-reversed.png"
           alt="CIKI Lab"
           className="ciki-brand-logo"
           style={{ height, width: "auto", objectFit: "contain" }}
         />
+        {showDarkSubtitle && (
+          <span className="ciki-dark-lockup__meta">
+            Center for<br />
+            Intelligence, Knowledge<br />
+            and Innovation
+          </span>
+        )}
       </span>
     );
   }
