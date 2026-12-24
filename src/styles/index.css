@@ -1987,21 +1987,6 @@ textarea:focus-visible {
   line-height: 1.35;
 }
 
-@media (max-width: 860px) {
-  .amirl-about-box,
-  .amirl-founder-box,
-  .amirl-updates-grid {
-    grid-template-columns: 1fr;
-  }
-  .amirl-about-seal {
-    width: 190px;
-  }
-  .amirl-founder-photo {
-    width: 190px !important;
-    height: 190px !important;
-  }
-}
-
 /* Founder Spotlight Card before Our Team */
 .amirl-founder-box {
   max-width: 1040px;
@@ -2024,6 +2009,21 @@ textarea:focus-visible {
   object-fit: cover;
   border: 2px solid var(--border);
   box-shadow: var(--shadow);
+}
+
+@media (max-width: 860px) {
+  .amirl-about-box,
+  .amirl-founder-box,
+  .amirl-updates-grid {
+    grid-template-columns: 1fr;
+  }
+  .amirl-about-seal {
+    width: 190px;
+  }
+  .amirl-founder-photo {
+    width: 190px !important;
+    height: 190px !important;
+  }
 }
 
 @media (max-width: 1023px) {

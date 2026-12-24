@@ -152,7 +152,7 @@ export default function Home() {
                 {Array.isArray(founder.bio) && founder.bio[0] && (
                   <p className="muted" style={{ margin: 0, lineHeight: 1.65, fontSize: "0.95rem" }}>
                     {founder.bio[0].length > 220
-                      ? `${founder.bio[0].slice(0, 217).trimEnd()}...`
+                      ? `${founder.bio[0].slice(0, 220).replace(/\s+\S*$/, "").trimEnd()}...`
                       : founder.bio[0]}
                   </p>
                 )}
