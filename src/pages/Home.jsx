@@ -6,7 +6,6 @@ import {
   ChevronRight,
   ExternalLink,
   GraduationCap,
-  Shield,
   Users,
 } from "lucide-react";
 import usePageMeta from "../hooks/usePageMeta";
@@ -104,7 +103,7 @@ export default function Home() {
             </div>
 
             <div className="amirl-about-seal" aria-label="CIKI Lab Identity Seal">
-              <BrandLogo variant="auto" showLabel={false} height={32} />
+              <BrandLogo variant="compact" showLabel={false} height={38} />
               <span className="muted mono" style={{ fontSize: "0.7rem", letterSpacing: "0.08em" }}>
                 SINCE {site.established || "2023"} · DHAKA
               </span>

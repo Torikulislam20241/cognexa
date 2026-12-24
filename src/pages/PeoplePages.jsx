@@ -22,6 +22,18 @@ const GROUP_ORDER = [
 ];
 
 function MemberCard({ member, isAcademicCard = false }) {
+  const fellowRole =
+    member.academic_appointment && member.academic_appointment !== "Fellow, CIKI Lab"
+      ? member.academic_appointment
+      : member.role_title || "Faculty Fellow";
+  const topBadge = isAcademicCard || member.is_academic_fellow
+    ? "Fellow, CIKI Lab"
+    : member.badge || member.membership_tier;
+  const showTierBadge =
+    !isAcademicCard &&
+    member.membership_tier &&
+    member.membership_tier.toLowerCase() !== String(topBadge || "").toLowerCase();
+
   return (
     <Link
       to={`/team/${member.slug}`}
@@ -35,33 +47,33 @@ function MemberCard({ member, isAcademicCard = false }) {
             alt={member.name}
             width="58"
             height="58"
-            style={{ width: 58, height: 58, borderRadius: "50%", objectFit: "cover", border: "2px solid var(--border)" }}
+            style={{ width: 58, height: 58, flexShrink: 0, borderRadius: "50%", objectFit: "cover", border: "2px solid var(--border)" }}
             onError={(e) => {
               e.currentTarget.src = "/assets/img/team/placeholder.svg";
             }}
           />
           <div>
-            <span className="badge" style={{ marginBottom: "0.25rem" }}>
-              {isAcademicCard || member.is_academic_fellow ? "Fellow, CIKI Lab" : member.badge || member.membership_tier}
+            <span className="badge" style={{ marginBottom: "0.28rem" }}>
+              {topBadge}
             </span>
-            <h3 style={{ fontSize: "1.08rem", margin: 0 }}>{member.name}</h3>
+            <h3 style={{ fontSize: "1.08rem", lineHeight: 1.25, margin: 0 }}>{member.name}</h3>
           </div>
         </div>
 
         <p style={{ color: "var(--primary)", fontWeight: 600, fontSize: "0.86rem", marginBottom: "0.25rem" }}>
-          {isAcademicCard || member.is_academic_fellow
-            ? member.academic_appointment || member.role_title || "Faculty Fellow"
-            : member.role_title}
+          {isAcademicCard || member.is_academic_fellow ? fellowRole : member.role_title}
         </p>
         <p className="muted" style={{ fontSize: "0.82rem", marginBottom: "0.5rem" }}>
           {member.affiliation}
         </p>
-        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-          {member.sub_lab && <span className="badge badge--muted">{member.sub_lab}</span>}
-          {!isAcademicCard && member.membership_tier && (
-            <span className="badge badge--emerald">{member.membership_tier}</span>
-          )}
-        </div>
+        {(member.sub_lab || showTierBadge) && (
+          <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+            {member.sub_lab && <span className="badge badge--muted">{member.sub_lab}</span>}
+            {showTierBadge && (
+              <span className="badge badge--emerald">{member.membership_tier}</span>
+            )}
+          </div>
+        )}
       </div>
 
       <span className="btn--link" style={{ fontSize: "0.82rem" }}>
@@ -246,7 +258,7 @@ export function TeamPage() {
                         <h3 style={{ fontSize: "1.2rem", margin: 0 }}>{g.title}</h3>
                         <span className="badge badge--muted">{g.items.length}</span>
                       </div>
-                      <div className="grid-3">
+                      <div className={g.items.length === 2 ? "grid-2" : "grid-3"}>
                         {g.items.map((m) => <MemberCard key={m.slug} member={m} />)}
                       </div>
                     </div>
@@ -269,7 +281,7 @@ export function TeamPage() {
                 <span className="badge badge--muted">{facultyFellows.length}</span>
               </div>
               {facultyFellows.length > 0 ? (
-                <div className="grid-3">
+                <div className={facultyFellows.length === 2 ? "grid-2" : "grid-3"}>
                   {facultyFellows.map((m) => (
                     <MemberCard key={`fellow-${m.slug}`} member={m} isAcademicCard />
                   ))}
@@ -322,7 +334,7 @@ export function FacultyFellowPage() {
       <section className="band">
         <div className="site-container">
           {fellows.length > 0 ? (
-            <div className="grid-3">
+            <div className={fellows.length === 2 ? "grid-2" : "grid-3"}>
               {fellows.map((m) => (
                 <MemberCard key={m.slug} member={m} isAcademicCard />
               ))}

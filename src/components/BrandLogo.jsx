@@ -96,19 +96,37 @@ export default function BrandLogo({
     );
   }
 
-  return (
-    <span className={`brand-lockup ${className}`} style={{ display: "inline-flex", alignItems: "center" }}>
-      <picture>
-        {compactOnMobile && (
-          <source media="(max-width: 639px)" srcSet="/brand/ciki-wordmark-compact.png" />
-        )}
+  if (variant === "compact") {
+    return (
+      <span className={`brand-lockup ${className}`} style={{ display: "inline-flex", alignItems: "center" }}>
         <img
-          src="/brand/ciki-lockup-primary.png"
-          alt="CIKI Lab — Center for Intelligence, Knowledge and Innovation"
+          src="/brand/ciki-wordmark-compact.png"
+          alt="CIKI Lab"
           className="ciki-brand-logo"
           style={{ height, width: "auto", objectFit: "contain" }}
         />
-      </picture>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`brand-lockup ciki-light-lockup ${className}`}
+      style={{ display: "inline-flex", alignItems: "center", gap: "0.65rem" }}
+    >
+      <img
+        src="/brand/ciki-wordmark-compact.png"
+        alt="CIKI Lab — Center for Intelligence, Knowledge and Innovation"
+        className="ciki-brand-logo"
+        style={{ height, width: "auto", objectFit: "contain" }}
+      />
+      {showDarkSubtitle && (
+        <span className="ciki-brand-meta">
+          Center for<br />
+          Intelligence, Knowledge<br />
+          and Innovation
+        </span>
+      )}
     </span>
   );
 }

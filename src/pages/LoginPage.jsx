@@ -41,12 +41,9 @@ export default function LoginPage() {
 
       <div className="erp-login-grid">
         {/* Left Column: Official CIKI Lab Brand Identity */}
-        <div
-          className="erp-login-visual"
-          style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}
-        >
+        <div className="erp-login-visual">
           <div style={{ marginBottom: "1.5rem" }}>
-            <BrandLogo variant="auto" height={52} showLabel={false} />
+            <BrandLogo variant="primary" showDarkSubtitle height={46} showLabel={false} />
           </div>
           <span className="badge">
             <ShieldCheck size={14} /> CIKI Lab Member Portal

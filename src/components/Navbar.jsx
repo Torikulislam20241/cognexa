@@ -65,7 +65,7 @@ export default function Navbar() {
     <header className="topbar" ref={headerRef}>
       <nav className="site-container nav-inner" aria-label="Primary navigation">
         <Link to="/" className="brand ciki-brand-link" aria-label="CIKI Lab home">
-          <BrandLogo variant="primary" compactOnMobile showDarkSubtitle={false} showLabel={false} height={42} className="ciki-header-logo" />
+          <BrandLogo variant="primary" showDarkSubtitle showLabel={false} height={42} className="ciki-header-logo" />
         </Link>
 
         <ul className="nav-links">
@@ -73,7 +73,7 @@ export default function Navbar() {
             item.to === "/team" ? (
               <li
                 key={item.to}
-                className={`nav-dropdown${teamOpen ? " open" : ""}`}
+                className={`nav-team-dropdown${teamOpen ? " open" : ""}`}
                 onMouseEnter={() => setTeamOpen(true)}
                 onMouseLeave={() => setTeamOpen(false)}
               >
@@ -84,21 +84,21 @@ export default function Navbar() {
                   aria-haspopup="menu"
                   onClick={() => setTeamOpen((prev) => !prev)}
                 >
-                  Team <ChevronDown size={14} className="nav-dropdown__chev" />
+                  Team <ChevronDown size={14} className="nav-team-dropdown__chev" />
                 </button>
                 {teamOpen && (
-                  <div className="nav-dropdown__menu" role="menu" aria-label="Team sections">
+                  <div className="nav-team-dropdown__menu" role="menu" aria-label="Team sections">
                     {TEAM_SUBLINKS.map((sub) => (
                       <NavLink
                         key={sub.to}
                         to={sub.to}
                         end={sub.to === "/team"}
                         role="menuitem"
-                        className={({ isActive }) => `nav-dropdown__item${isActive ? " active" : ""}`}
+                        className={({ isActive }) => `nav-team-dropdown__item${isActive ? " active" : ""}`}
                         onClick={() => setTeamOpen(false)}
                       >
-                        <span className="nav-dropdown__label">{sub.label}</span>
-                        <span className="nav-dropdown__desc">{sub.desc}</span>
+                        <span className="nav-team-dropdown__label">{sub.label}</span>
+                        <span className="nav-team-dropdown__desc">{sub.desc}</span>
                       </NavLink>
                     ))}
                   </div>
@@ -120,7 +120,7 @@ export default function Navbar() {
           )}
         </ul>
 
-        <div className="nav-tools">
+        <div className={`nav-tools${!user ? " nav-tools--empty" : ""}`}>
           {user && (
             <Link to="/portal" className="btn btn--primary btn--sm nav-signin-btn">
               <Shield size={15} /> Portal
@@ -194,7 +194,7 @@ export default function Navbar() {
               )}
             </ul>
             <div className="mobile-header-dropdown__foot">
-              {user ? (
+              {user && (
                 <Link
                   to="/portal"
                   className="btn btn--primary btn--sm"
@@ -202,7 +202,7 @@ export default function Navbar() {
                 >
                   {`Portal (${user.role})`}
                 </Link>
-              ) : <span />}
+              )}
               <button
                 type="button"
                 className="btn btn--ghost btn--sm"
